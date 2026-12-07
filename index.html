@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPI非言語 問題集</title>
+<meta name="theme-color" content="#f6f7f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SPI問題集">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 試験の問題用紙のような紙面。開始画面で範囲を選び、1問1カードで解く */
+  --paper:#f6f7f4;
+  --sheet:#ffffff;
+  --ink:#1d2421;
+  --muted:#5e6862;
+  --rule:#d5dad5;
+  --accent:#1f5f8b;
+  --accent-soft:#e3eef6;
+  --ok:#1f7a4a;
+  --ok-soft:#e2f3e9;
+  --ng:#b3362e;
+  --ng-soft:#f8e4e2;
+  --font-display:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --font-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#141816;--sheet:#1d2320;--ink:#e6ebe7;--muted:#9aa59f;--rule:#34403a;
+    --accent:#7db7de;--accent-soft:#1f3442;--ok:#6fcf98;--ok-soft:#173026;--ng:#f08a80;--ng-soft:#3a1d1a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141816;--sheet:#1d2320;--ink:#e6ebe7;--muted:#9aa59f;--rule:#34403a;
+  --accent:#7db7de;--accent-soft:#1f3442;--ok:#6fcf98;--ok-soft:#173026;--ng:#f08a80;--ng-soft:#3a1d1a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.75}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+header{display:grid;gap:10px;margin-bottom:16px}
+h1{font-family:var(--font-display);font-size:1.6rem;margin:0;text-wrap:balance;letter-spacing:.02em}
+.lead{color:var(--muted);margin:0;font-size:.92rem}
+.score{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:.92rem;font-variant-numeric:tabular-nums}
+#quiz .score{position:sticky;top:0;z-index:5;background:var(--paper);padding:10px 0;border-bottom:1px solid var(--rule)}
+.lv{font-size:.75rem;border-radius:4px;padding:1px 8px;border:1px solid var(--rule);color:var(--muted)}
+.lv5{color:var(--accent);border-color:var(--accent)}
+.lv6{color:var(--ng);border-color:var(--ng)}
+.cat.off{opacity:.45;cursor:not-allowed}
+.score b{font-size:1.1rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 18px}
+.chip{border:1px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:999px;padding:4px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--sheet)}
+.btn-reset{border:1px solid var(--rule);background:transparent;color:var(--muted);border-radius:6px;padding:3px 10px;font:inherit;font-size:.82rem;cursor:pointer}
+.list{display:grid;gap:18px}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:18px 18px 14px}
+.card-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.qno{font-family:var(--font-display);font-size:1.15rem}
+.tag{font-size:.75rem;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:1px 8px}
+.fmt{font-size:.75rem;color:var(--muted)}
+.stem{margin:0 0 6px}
+.conds{margin:6px 0 10px;padding-left:0;list-style:none;display:grid;gap:2px}
+.conds li{padding-left:1.6em;text-indent:-1.6em}
+table.data{border-collapse:collapse;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+table.data th,table.data td{border:1px solid var(--rule);padding:4px 14px;text-align:center}
+table.data th{background:var(--paper);font-weight:700}
+.sub{border-top:1px dashed var(--rule);margin-top:12px;padding-top:12px}
+.ask{margin:0 0 8px;font-weight:700}
+.claims{margin:0 0 10px;padding-left:0;list-style:none;display:grid;gap:2px}
+.claims li{padding-left:2em;text-indent:-2em}
+.opts{display:grid;gap:6px;margin:8px 0 4px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:6px;padding:7px 10px;font:inherit;font-size:.95rem;line-height:1.55;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt .k{font-weight:700;min-width:1.2em;color:var(--accent)}
+.opt.correct{background:var(--ok-soft);border-color:var(--ok)}
+.opt.correct .k{color:var(--ok)}
+.opt.wrong{background:var(--ng-soft);border-color:var(--ng)}
+.opt.wrong .k{color:var(--ng)}
+.opt:disabled{cursor:default}
+.giveup-row{margin-top:2px}
+.giveup{border:1px dashed var(--rule);background:transparent;color:var(--muted);border-radius:6px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.giveup.selected{border-style:solid;border-color:var(--muted);background:var(--paper);color:var(--ink)}
+.giveup:disabled{cursor:default}
+.kumi{display:inline-block;font-size:.8rem;border:1px solid var(--rule);border-radius:4px;padding:0 8px;margin:0 0 6px;color:var(--muted)}
+.opt .box{width:1em;height:1em;border:1.5px solid var(--muted);border-radius:3px;flex:none;margin-top:.25em}
+.opt.chk.selected .box{background:var(--accent);border-color:var(--accent)}
+.opt.selected{border-color:var(--accent);background:var(--accent-soft)}
+.miss{font-size:.75rem;color:var(--ng);background:var(--ng-soft);border-radius:4px;padding:1px 8px}
+.card-check{border-top:1px dashed var(--rule);margin-top:12px;padding-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.card-check .msg{font-size:.85rem;color:var(--muted)}
+.card-check .total{font-weight:700}
+.card-check .total.ok{color:var(--ok)}
+.card-check .total.ng{color:var(--ng)}
+.numrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.numrow input{width:5em;font:inherit;font-size:1rem;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--sheet);color:var(--ink);font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--sheet);border-radius:6px;padding:6px 14px;font:inherit;font-size:.9rem;cursor:pointer}
+.result{margin-top:10px;border-radius:6px;padding:10px 12px;font-size:.93rem;display:none}
+.result.show{display:block}
+.result.ok{background:var(--ok-soft)}
+.result.ng{background:var(--ng-soft)}
+.result .verdict{font-weight:700;margin-bottom:4px}
+.result.ok .verdict{color:var(--ok)}
+.result.ng .verdict{color:var(--ng)}
+.result p{margin:4px 0}
+.refs{margin-top:8px;border-top:1px dashed var(--rule);padding-top:6px;font-size:.85rem}
+.refs-h{font-weight:700;color:var(--muted)}
+.refs ul{margin:2px 0 0;padding-left:1.2em}
+.retry{margin-top:6px;border:none;background:transparent;color:var(--accent);font:inherit;font-size:.85rem;cursor:pointer;padding:0;text-decoration:underline}
+.note{margin-top:28px;font-size:.85rem;color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+.panel{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:18px;display:grid;gap:16px}
+.panel h2{font-family:var(--font-display);font-size:1.1rem;margin:0}
+.grp{border:1px solid var(--rule);border-radius:8px;padding:10px 12px 12px;margin:0}
+.grp legend{padding:0 6px;font-weight:700}
+.grp legend label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cat{display:flex;gap:6px;align-items:center;border:1px solid var(--rule);border-radius:999px;padding:3px 12px 3px 8px;font-size:.9rem;cursor:pointer;background:var(--paper)}
+.cat:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.cat small{color:var(--muted);font-size:.75rem}
+input[type="checkbox"],input[type="radio"]{accent-color:var(--accent);width:1.05em;height:1.05em;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.row label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.groups{display:grid;gap:12px}
+.start-foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;border-top:1px dashed var(--rule);padding-top:14px}
+.start-foot .count{font-variant-numeric:tabular-nums}
+.btn-lg{font-size:1rem;padding:9px 22px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-ghost{border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:6px;padding:4px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.range{font-size:.88rem;color:var(--muted);margin:0}
+.code{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.card[hidden]{display:none}
+.card.hide-meta .meta{display:none}
+.okb{font-size:12px;padding:2px 8px;border-radius:999px;background:#e3f1e6;color:#2f6b3c}
+.jump{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;margin-top:6px}
+.jump button{flex:0 0 auto;min-width:34px;height:34px;border-radius:8px;border:1px solid var(--rule);background:var(--paper);font:inherit;font-size:13px;cursor:pointer;color:inherit}
+.jump button.cur{outline:2px solid currentColor;outline-offset:1px;font-weight:700}
+.jump button.ok{background:#e3f1e6;border-color:#9cc8a6}
+.jump button.ng{background:#f7e1e1;border-color:#d9a0a0}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.pager .pos{font-size:14px}
+.pager button{min-width:120px}
+.quiz-foot{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.summary{margin-top:18px}
+.summary textarea{width:100%;font:inherit;font-size:.88rem;line-height:1.6;padding:10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);resize:vertical}
+[hidden]{display:none!important}
+.mocks{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.mock{display:grid;gap:2px;text-align:left;border:1px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer}
+.mock b{font-size:1rem}
+.mock span{font-size:.82rem;color:var(--muted)}
+select{font:inherit;font-size:.9rem;padding:3px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--sheet);color:var(--ink)}
+select:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>SPI非言語 問題集</h1>
+  <p class="lead">推論と計算問題（割合・料金の割引・損益・集合・精算・順列組合せ・確率）を、テストセンター・WEBテスティングの出題形式で練習できます。</p>
+</header>
+
+<section id="start" aria-labelledby="start-h">
+  <div class="panel mock-panel">
+    <h2>模擬テスト</h2>
+    <p class="range">問題数と難易度のバランスを調整したセットです。押すとすぐに始まり、毎回ちがう問題がランダムに選ばれます。</p>
+    <div class="mocks" id="mocks"></div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h2 id="start-h">出題範囲を選ぶ</h2>
+    <div class="row">
+      <button class="btn-ghost" id="sel-all" type="button">すべて選択</button>
+      <button class="btn-ghost" id="sel-none" type="button">すべて解除</button>
+      <label for="only-miss"><input type="checkbox" id="only-miss"><span>ミスした問題だけ</span></label>
+    </div>
+    <div class="row">
+      <label for="skip-ok"><input type="checkbox" id="skip-ok"><span>直近</span></label>
+      <select id="skip-n" aria-label="連続正解の回数"><option value="2" selected>2回</option><option value="3">3回</option><option value="1">1回</option></select>
+      <span>続けて正解した問題を除く（模擬テストにも反映）</span>
+    </div>
+    <div class="row">
+      <label for="show-meta"><input type="checkbox" id="show-meta"><span>解く前に単元・難易度・ミス／正解の記録を表示する</span></label>
+    </div>
+    <p class="note" style="margin-top:4px">オフのときは、答え合わせのあとに表示されます。</p>
+    <div class="groups" id="groups"></div>
+    <h2>難易度（推定）</h2>
+    <div class="row" id="levels" role="group" aria-label="難易度"></div>
+    <p class="range">段階はsspiの「段階4（初級）・段階5（中級）・段階6（上級）」に当てはめた目安です。</p>
+    <h2>出題順</h2>
+    <div class="row" role="radiogroup" aria-label="出題順">
+      <label for="ord-cat"><input type="radio" name="order" id="ord-cat" value="cat" checked><span>分野順</span></label>
+      <label for="ord-shuf"><input type="radio" name="order" id="ord-shuf" value="shuffle"><span>シャッフル（分野をまぜる）</span></label>
+      <label for="shuf-n">問題数
+        <select id="shuf-n" disabled>
+          <option value="10">10題</option>
+          <option value="20" selected>20題</option>
+          <option value="30">30題</option>
+          <option value="0">すべて</option>
+        </select>
+      </label>
+    </div>
+    <div class="start-foot">
+      <span>選択中：<b class="count" id="count">0題</b></span>
+      <button class="btn btn-lg" id="start-btn" type="button">開始する</button>
+    </div>
+  </div>
+  <div class="panel" id="log-panel">
+    <h2>この端末の解答記録</h2>
+    <p class="range" id="log-info"></p>
+    <div class="row">
+      <button class="btn-ghost" id="log-export" type="button">記録を書き出す</button>
+      <button class="btn-ghost" id="log-import" type="button">記録を読み込む</button>
+    </div>
+    <div id="log-box" hidden>
+      <label for="log-text" class="range" id="log-label"></label>
+      <textarea id="log-text" rows="5" style="width:100%;font-size:13px"></textarea>
+      <div class="row"><button class="btn" id="log-do" type="button"></button><span class="range" id="log-msg"></span></div>
+    </div>
+  </div>
+  <p class="note">解き方の基本：内訳を探す → どのロジック（割合・単位あたりの大きさ・損益・集合・精算・順列組合せ／確率）を使うか決める → 図や表を描いて空白を埋める。推論は、条件を記号や表で整理し、ありうるパターンをすべて書き出す。</p>
+</section>
+
+<section id="quiz" hidden>
+  <div class="score" aria-live="polite">
+    <span>正解 <b id="sc-ok">0</b> / 解答 <b id="sc-done">0</b>（全<span id="sc-all">0</span>問）</span>
+    <button class="btn" id="finish" type="button">中断して結果を見る</button>
+    <button class="btn-reset" id="reset" type="button">この範囲をやり直す</button>
+    <button class="btn-reset" id="back" type="button">範囲を選び直す</button>
+  </div>
+  <p class="range" id="range"></p>
+  <div class="jump" id="jump" aria-label="問題へ移動"></div>
+  <div class="list" id="list" style="margin-top:10px"></div>
+  <div class="pager"><button class="btn-ghost" id="prev" type="button">← 前の問題</button><span class="pos" id="pos"></span><button class="btn" id="next" type="button">次の問題 →</button></div>
+  <div class="quiz-foot"><button class="btn" id="finish2" type="button">結果を見る</button><button class="btn-ghost" id="back2" type="button">範囲を選び直す</button></div>
+  <div class="panel summary" id="summary" hidden>
+    <h2 id="sum-head">結果</h2>
+    <p class="range">不正解の問題をまとめています。コピーしてチャットに貼り付ければ、ミスの記録に使えます。結果を見たあとも、続きを解けます。</p>
+    <label for="sum-text" class="range">結果のテキスト</label>
+    <textarea id="sum-text" readonly rows="8"></textarea>
+    <div class="row"><button class="btn" id="copy" type="button">コピーする</button><span class="range" id="copy-msg" aria-live="polite"></span></div>
+  </div>
+  <p class="note">ミスを報告するときは、問題の「No.」（例：No.推07、No.計12）を伝えてください。シャッフルしても変わりません。</p>
+</section>
+</div>
+
+<script>
+
+const OPT3 = ["アだけ","イだけ","ウだけ","アとイの両方","アとウの両方","イとウの両方","アとイとウのすべて","ア、イ、ウのいずれでもない"];
+const OPT9 = ["アもイも正しい","アは正しいが、イはどちらともいえない","アは正しいが、イは誤り","アはどちらともいえないが、イは正しい","アもイもどちらともいえない","アはどちらともいえないが、イは誤り","アは誤りだが、イは正しい","アは誤りだが、イはどちらともいえない","アもイも誤り"];
+const ASK9 = "次の推論ア、イの正誤を考え、AからIまでの中から正しいものを1つ選びなさい。";
+const K = "ABCDEFGHIJ";
+
+const DATA = [
+{ id:"order1", cat:"順序", stem:"P、Q、R、S、Tの5人が待ち合わせ場所に到着した順番について、次のことがわかっている。",
+  conds:["Ⅰ　PはRより先に到着した。","Ⅱ　QはSのすぐ後に到着した。","Ⅲ　Tは3番目に到着した。","Ⅳ　同時に到着した人はいない。"],
+  subs:[
+  { fmt:"テストセンター", ask:"(1) 次の推論ア、イ、ウのうち、必ずしも誤りとはいえないものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Pは1番目に到着した。","イ　Rは2番目に到着した。","ウ　Qは4番目に到着した。"],
+    opts:OPT3, ans:3,
+    exp:["Tが3番目なので、続けて到着するS→Qは「1番目・2番目」か「4番目・5番目」のどちらか。","S・Qが1・2番目なら、残りの4・5番目にP→Rの順で入る → S Q T P R。S・Qが4・5番目なら、1・2番目にP→R → P R T S Q。","ありうるのはこの2通り。ア・イは「P R T S Q」で成り立つ。Qは2番目か5番目なのでウは成り立たない。よって D。"] },
+  { fmt:"テストセンター", ask:"(2) Sが1番目に到着したとき、Rは何番目に到着したか。",
+    claims:[], opts:["1番目","2番目","3番目","4番目","5番目"], ans:4,
+    exp:["Sが1番目なら、(1)の2通りのうち「S Q T P R」に決まる。Rは5番目。"] }
+  ]},
+{ id:"info1", cat:"情報の追加", stem:"A、B、C、D、Eの5人が数学のテストを受けた。点数の順位について、次のことがわかっている。",
+  conds:["Ⅰ　AはBより順位が上だった。","Ⅱ　CはDより順位が上だった。","Ⅲ　Eは3位だった。","Ⅳ　同じ順位の人はいない。"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の情報ア、イ、ウのうち、それ1つだけが加われば5人全員の順位が確定するものをすべて挙げているのはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Bは2位だった。","イ　DはAより順位が上だった。","ウ　AはCより順位が上だった。"],
+    opts:["アだけ","イだけ","ウだけ","アとイの両方","アとウの両方","イとウの両方","アとイとウのすべて","ア、イ、ウのいずれが加わっても確定しない"], ans:3,
+    exp:["Eが3位なので、1・2・4・5位にA＞B と C＞D を割り振る。ありうるのは次の6通り：ABECD / ACEBD / ACEDB / CAEBD / CAEDB / CDEAB。","ア：Bが2位なら、Aは1位。C・Dは4位・5位 → ABECD に確定する。","イ：D＞A なら C＞D＞A＞B の並びになり → CDEAB に確定する。","ウ：A＞C だとAは1位だが、ABECD・ACEBD・ACEDB の3通りが残り、確定しない。","アでもイでも1つで確定するので D。「両方」は「2つそろって初めて確定する」ではなく「どちらか1つでも確定する」という意味。"] }
+  ]},
+{ id:"info2", cat:"情報の追加", stem:"P、Q、R、S、Tの5人を、背の高い順に並べた。次のことがわかっている。",
+  conds:["Ⅰ　PはQより背が高い。","Ⅱ　RはSより背が高い。","Ⅲ　Tは2番目に背が高い。","Ⅳ　同じ身長の人はいない。"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の情報ア、イ、ウのうち、それ1つだけが加われば5人全員の順番が確定するものをすべて挙げているのはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Qは3番目に背が高い。","イ　SはPより背が高い。","ウ　Rは1番目に背が高い。"],
+    opts:["アだけ","イだけ","ウだけ","アとイの両方","アとウの両方","イとウの両方","アとイとウのすべて","ア、イ、ウのいずれが加わっても確定しない"], ans:3,
+    exp:["Tが2番目。残りの1・3・4・5番目に P＞Q と R＞S を割り振る。1番目はPかRのどちらか。","ありうるのは PTQRS / PTRQS / PTRSQ / RTPQS / RTPSQ / RTSPQ の6通り。","ア：Qが3番目なのは PTQRS だけ。確定する。","イ：S＞P なら R＞S＞P＞Q となり、RTSPQ に確定する。","ウ：Rが1番目でも RTPQS・RTPSQ・RTSPQ の3通りが残る。","よって D。"] }
+  ]},
+{ id:"info3", cat:"情報の追加", stem:"A、B、C、D、Eの5人がリレーで第1走者から第5走者まで1人ずつ走った。走順について、次のことがわかっている。",
+  conds:["Ⅰ　AはCより前の走者だった。","Ⅱ　BはDのすぐ前の走者だった。","Ⅲ　Eは第1走者ではなかった。"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の情報ア、イ、ウのうち、それ1つだけが加われば5人全員の走順が確定するものをすべて挙げているのはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Eは第5走者だった。","イ　Cは第3走者だった。","ウ　Dは第2走者だった。"],
+    opts:["アだけ","イだけ","ウだけ","アとイの両方","アとウの両方","イとウの両方","アとイとウのすべて","ア、イ、ウのいずれが加わっても確定しない"], ans:1,
+    exp:["「BD」を1つのかたまりとして考える。第1走者はEではないので、AかBのどちらか。","ありうるのは ABDCE / ABDEC / ACBDE / ACEBD / AEBDC / AECBD / BDACE / BDAEC / BDEAC の9通り。","ア：Eが第5走者なのは ABDCE・ACBDE・BDACE の3通り。確定しない。","イ：Cが第3走者なのは AECBD だけ。確定する。","ウ：Dが第2走者なのは BDACE・BDAEC・BDEAC の3通り。確定しない。","よって B。"] }
+  ]},
+{ id:"info4", cat:"情報の追加", stem:"12個のボールを、箱X、Y、Zの3つに分けて入れた。次のことがわかっている。",
+  conds:["Ⅰ　どの箱にも2個以上入っている。","Ⅱ　入っている個数は、X、Y、Zの順に多い。"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の情報ア、イ、ウのうち、それ1つだけが加われば3つの箱の個数がすべて確定するものをすべて挙げているのはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Xには6個入っている。","イ　Zには2個入っている。","ウ　Yには4個入っている。"],
+    opts:["アだけ","イだけ","ウだけ","アとイの両方","アとウの両方","イとウの両方","アとイとウのすべて","ア、イ、ウのいずれが加わっても確定しない"], ans:0,
+    exp:["X＞Y＞Z≧2 で合計12になる組は、(X, Y, Z)＝(5, 4, 3)、(6, 4, 2)、(7, 3, 2) の3通り。","ア：Xが6個なのは (6, 4, 2) だけ。確定する。","イ：Zが2個なのは (6, 4, 2) と (7, 3, 2)。確定しない。","ウ：Yが4個なのは (5, 4, 3) と (6, 4, 2)。確定しない。","よって A。"] }
+  ]},
+{ id:"breakdown1", cat:"内訳", stem:"30人に、りんご・みかん・ぶどうの中から最も好きな果物を1つずつ選んでもらったところ、次のことがわかった。",
+  conds:["Ⅰ　りんごを選んだ人は、みかんを選んだ人より多かった。","Ⅱ　ぶどうを選んだ人は、みかんを選んだ人より多かった。","Ⅲ　どの果物も5人以上が選び、同じ人数のものはなかった。"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の推論ア、イ、ウのうち、必ず正しいといえるものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　みかんを選んだ人は9人以下である。","イ　りんごを選んだ人が12人ならば、ぶどうを選んだ人は13人である。","ウ　最も多くの人が選んだのはぶどうである。"],
+    opts:OPT3, ans:0,
+    exp:["Ⅰ・Ⅱより、みかんが最も少ない。","ア：みかんをm人とすると、りんご・ぶどうはそれぞれm人より多く、しかも同数ではないので、合計は最低でも m＋(m＋1)＋(m＋2)＝3m＋3。これが30以下なので m≦9。必ず正しい。","イ：りんご12人なら、みかん＋ぶどう＝18人。みかん5人・ぶどう13人のほか、みかん7人・ぶどう11人、みかん8人・ぶどう10人もありうる（みかん6人だとぶどう12人でりんごと同数になるので不可）。必ずとはいえない。","ウ：りんご19人・みかん5人・ぶどう6人のように、りんごが最多の場合もある。","よって A。"] }
+  ]},
+{ id:"say1", cat:"発言", stem:"袋の中に赤玉・青玉・白玉が合わせて10個入っており、どの色の玉も1個以上ある。この袋について、X、Y、Zの3人が次のように発言した。",
+  conds:["X「赤玉は、ほかのどの色の玉よりも多い」","Y「赤玉は5個以上ある」","Z「青玉と白玉は、合わせて5個以下である」"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の推論ア、イ、ウのうち、正しいものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Xが正しければ、Yも必ず正しい。","イ　Yが正しければ、Xも必ず正しい。","ウ　Zが正しければ、Xも必ず正しい。"],
+    opts:OPT3, ans:5,
+    exp:["ア：赤4・青3・白3 のとき、Xは正しいがYは正しくない。誤り。","イ：赤が5個以上なら、青と白は合わせて5個以下なので、どちらも4個以下になり赤より少ない。Xも必ず正しい。","ウ：合計10個なので「青＋白が5個以下」は「赤が5個以上」と同じ意味。イと同じ理由でXも必ず正しい。","よって F。"] }
+  ]},
+{ id:"say2", cat:"発言", stem:"1から6までの数字が1つずつ書かれた6枚のカードから、同時に2枚を引いた。引いたカードについて、P、Q、Rの3人が次のように発言した。",
+  conds:["P「2枚の数の和は偶数である」","Q「2枚とも奇数である」","R「2枚の数の積は奇数である」"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の推論ア、イ、ウのうち、正しいものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Qが正しければ、Pも必ず正しい。","イ　Pが正しければ、Rも必ず正しい。","ウ　Rが正しければ、Qも必ず正しい。"],
+    opts:OPT3, ans:4,
+    exp:["ア：奇数＋奇数＝偶数なので、Pも必ず正しい。","イ：「2と4」のように偶数どうしでも和は偶数になるが、積は偶数。誤り。","ウ：積が奇数になるのは2枚とも奇数のときだけ。Qも必ず正しい。","よって E。"] }
+  ]},
+{ id:"say3", cat:"発言", stem:"ある客が果物店で、りんご・みかん・ぶどうのうち少なくとも1種類を買った。この客の買い物について、P、Q、Rの3人が次のように発言した。",
+  conds:["P「りんごを買った」","Q「りんごとみかんを買った」","R「2種類以上の果物を買った」"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の推論ア、イ、ウのうち、正しいものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Pが正しければ、Qも必ず正しい。","イ　Qが正しければ、Rも必ず正しい。","ウ　Rが正しければ、Pも必ず正しい。"],
+    opts:OPT3, ans:1,
+    exp:["「必ず正しい」かどうかは、前の発言が正しいのに後の発言が正しくない例（反例）を1つでも探せるかで判断する。","ア：りんごだけを買った場合、Pは正しいがQは正しくない。誤り。","イ：りんごとみかんを買ったなら2種類以上なので、Rも必ず正しい。","ウ：みかんとぶどうを買った場合、Rは正しいがPは正しくない。誤り。","よって B。"] }
+  ]},
+{ id:"say4", cat:"発言", stem:"2つのサイコロを同時に振った。出た目について、X、Y、Zの3人が次のように発言した。",
+  conds:["X「出た目の和は10以上である」","Y「少なくとも一方は5以上の目である」","Z「どちらの目も4以上である」"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の推論ア、イ、ウのうち、正しいものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Xが正しければ、Yも必ず正しい。","イ　Xが正しければ、Zも必ず正しい。","ウ　Zが正しければ、Xも必ず正しい。"],
+    opts:OPT3, ans:3,
+    exp:["和が10以上になるのは (4,6)(5,5)(5,6)(6,4)(6,5)(6,6) の6通り。","ア：6通りすべてで、どちらかが5以上。必ず正しい（両方4以下だと和は最大8）。","イ：6通りすべてで、両方とも4以上。必ず正しい（一方が3以下だと、もう一方が6でも和は最大9）。","ウ：4と4のとき、Zは正しいが和は8。誤り。","よって D。"] }
+  ]},
+{ id:"say5", cat:"発言", stem:"1から20までの整数の中から、1つを選んだ。選んだ数について、P、Q、Rの3人が次のように発言した。",
+  conds:["P「6の倍数である」","Q「偶数である」","R「3の倍数である」"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の推論ア、イ、ウのうち、正しいものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Qが正しければ、Pも必ず正しい。","イ　Pが正しければ、Rも必ず正しい。","ウ　QとRがともに正しければ、Pも必ず正しい。"],
+    opts:OPT3, ans:5,
+    exp:["ア：2は偶数だが6の倍数ではない。誤り。","イ：6の倍数はすべて3の倍数。必ず正しい。","ウ：偶数（2の倍数）でしかも3の倍数なら、6の倍数。必ず正しい。","よって F。"] }
+  ]},
+{ id:"avg1", cat:"平均", stem:"P、Q、R、Sの4人がテストを受けた。結果について、次のことがわかっている。",
+  conds:["Ⅰ　4人の平均点は70点だった。","Ⅱ　PとQの平均点は65点だった。","Ⅲ　Rは80点だった。"],
+  subs:[
+  { fmt:"WEBテスティング", ask:"(1) Sの点数は何点か。", num:70, unit:"点",
+    exp:["4人の合計は 70×4＝280点。PとQの合計は 65×2＝130点。","S＝280－130－80＝70点。"] },
+  { fmt:"テストセンター", ask:"(2) "+ASK9,
+    claims:["ア　Sの点数は、4人の平均点と等しい。","イ　Pの点数は65点である。"],
+    opts:OPT9, ans:1,
+    exp:["ア：Sは70点で、4人の平均点70点と等しい。正しい。","イ：わかるのはPとQの合計が130点ということだけ。Pが65点の場合も、そうでない場合もある。どちらともいえない。","よって B。"] }
+  ]},
+{ id:"avg2", cat:"平均", stem:"ある学年のA組は30人、B組は20人である。数学のテストの平均点は、A組が60点、B組が70点だった。",
+  conds:[],
+  subs:[
+  { fmt:"テストセンター", ask:ASK9,
+    claims:["ア　A組とB組を合わせた50人の平均点は65点である。","イ　A組には、60点だった生徒が必ずいる。"],
+    opts:OPT9, ans:7,
+    exp:["ア：合計点は 60×30＋70×20＝3,200点。3,200÷50＝64点なので誤り。人数が違うので、平均点の平均（65点）にはならない。","イ：平均が60点でも、60点ちょうどの生徒がいるとは限らない。どちらともいえない。","よって H。"] }
+  ]},
+{ id:"density1", cat:"人口密度", stem:"次の表は、X市、Y市、Z市の人口密度（1km²あたりの人口）を示したものである。Y市の面積はX市の2倍で、Z市の面積はX市と等しい。",
+  table:{head:["市","人口密度"],rows:[["X市","300"],["Y市","200"],["Z市","150"]]},
+  conds:[],
+  subs:[
+  { fmt:"テストセンター", ask:ASK9,
+    claims:["ア　X市とZ市を合わせた地域の人口密度は225である。","イ　Y市の人口は、Z市の人口のちょうど2倍である。"],
+    opts:OPT9, ans:2,
+    exp:["人口＝人口密度×面積。X市の面積を1とすると、人口はX市300、Y市200×2＝400、Z市150×1＝150。","ア：X市とZ市を合わせると、人口450、面積2。450÷2＝225。正しい。","イ：400÷150≒2.67倍で、2倍ではない。誤り。","よって C。"] }
+  ]},
+{ id:"position1", cat:"位置関係", stem:"横一列に並んだ1号室から6号室までの6つの部屋に、P、Q、R、S、T、Uの6人が1人ずつ住んでいる。部屋番号は左から順に1、2、3、4、5、6である。次のことがわかっている。",
+  conds:["Ⅰ　PとQは隣どうしの部屋に住んでいる。","Ⅱ　Rは端の部屋に住んでいる。","Ⅲ　SはTより右の部屋に住んでいて、SとTの部屋の間には1部屋ある。","Ⅳ　Uは3号室に住んでいる。"],
+  subs:[
+  { fmt:"テストセンター", ask:"(1) 4号室に住んでいるのは誰か。",
+    claims:[], opts:["P","Q","R","S","T","U"], ans:3,
+    exp:["Uが3号室なので、(T, S) の組み合わせは (2号室, 4号室) か (4号室, 6号室)。","(2, 4) の場合：残りは1・5・6号室。PとQが5・6号室、Rが1号室（端）で条件を満たす。","(4, 6) の場合：残りは1・2・5号室。PとQが1・2号室だと、Rは5号室で端ではない。不可。","よって R・T・U・S と並び、4号室はS。"] },
+  { fmt:"テストセンター", ask:"(2) 次の推論ア、イ、ウのうち、必ず正しいといえるものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Rは1号室に住んでいる。","イ　Pは6号室に住んでいる。","ウ　TはUの隣の部屋に住んでいる。"],
+    opts:OPT3, ans:4,
+    exp:["(1)より、1号室R・2号室T・3号室U・4号室S。5号室と6号室にはPとQが住むが、どちらがどちらかはわからない。","アとウは必ず正しい。イは確定しない。よって E。"] }
+  ]},
+{ id:"match1", cat:"対戦", stem:"A、B、C、D、Eの5チームが、総当たり戦（どのチームとも1回ずつ対戦）でバスケットボールの試合を行った。引き分けの試合はなかった。結果について、次のことがわかっている。",
+  conds:["Ⅰ　Aは3勝1敗だった。","Ⅱ　BはAに勝った。","Ⅲ　Cは1試合も勝てなかった。","Ⅳ　DはEに勝った。","Ⅴ　EはBに勝った。"],
+  subs:[
+  { fmt:"テストセンター", ask:"(1) Eの成績として正しいものはどれか。",
+    claims:[], opts:["4勝0敗","3勝1敗","2勝2敗","1勝3敗","0勝4敗"], ans:2,
+    exp:["対戦表を書いて埋める。Aは3勝1敗で、負けたのはBだけ。よってAはC・D・Eに勝った。","Cは全敗なので、B・D・EはいずれもCに勝った。","Eの4試合：Aに負け、Bに勝ち、Cに勝ち、Dに負け → 2勝2敗。"] },
+  { fmt:"テストセンター", ask:"(2) 次の推論ア、イ、ウのうち、必ずしも誤りとはいえないものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　DはAに勝った。","イ　Bは3勝1敗だった。","ウ　2勝2敗だったチームは2チームある。"],
+    opts:OPT3, ans:5,
+    exp:["結果が決まっていないのは「B対D」の1試合だけ。","Bが勝った場合：A3勝・B3勝・C0勝・D2勝・E2勝。Dが勝った場合：A3勝・B2勝・C0勝・D3勝・E2勝。","ア：AはDに勝っているので誤り。","イ：BがDに勝てば3勝1敗。ありうる。","ウ：どちらの場合も2勝2敗は2チーム。ありうる。","よって F。"] }
+  ]},
+{ id:"int1", cat:"整数", stem:"正の整数X、Yについて、次のことがわかっている。",
+  conds:["Ⅰ　XとYの和は12である。","Ⅱ　XはYより大きい。","Ⅲ　Xは3の倍数である。"],
+  subs:[
+  { fmt:"WEBテスティング", ask:"Xはいくつか。", num:9, unit:"",
+    exp:["Ⅰ・Ⅱより、Xは7以上11以下（Yも正の整数なので、Xは12にはならない）。","このうち3の倍数は9だけ。X＝9、Y＝3。"] }
+  ]},
+{ id:"int2", cat:"整数", stem:"異なる正の整数P、Q、Rについて、次のことがわかっている。",
+  conds:["Ⅰ　P＜Q＜R である。","Ⅱ　P、Q、Rの和は16である。","Ⅲ　RはPとQの和に等しい。","Ⅳ　Qは偶数である。"],
+  subs:[
+  { fmt:"WEBテスティング", ask:"Pはいくつか。", num:2, unit:"",
+    exp:["Ⅱ・Ⅲより、R＋R＝16 なので R＝8、P＋Q＝8。","P＜Q＜8 となる組は (1, 7)、(2, 6)、(3, 5)。","Qが偶数なのは (2, 6) だけ。P＝2。"] }
+  ]},
+{ id:"ratio1", cat:"割合", stem:"ある会社の社員は200人で、そのうち60％が男性である。また、男性社員の30％、女性社員の25％が営業部に所属している。",
+  conds:[],
+  subs:[
+  { fmt:"テストセンター", ask:ASK9,
+    claims:["ア　営業部の社員は、会社全体の社員の28％である。","イ　営業部以外の社員は、女性より男性のほうが多い。"],
+    opts:OPT9, ans:0,
+    exp:["男性は 200×0.6＝120人、女性は80人。","営業部の男性は 120×0.3＝36人、女性は 80×0.25＝20人。","ア：営業部は合計56人。56÷200＝28％。正しい。","イ：営業部以外は、男性 120－36＝84人、女性 80－20＝60人。正しい。","よって A。"] }
+  ]},
+{ id:"prop1", cat:"命題", stem:"ある学校の生徒について、次のことがわかっている。",
+  conds:["Ⅰ　サッカーが好きな人は、野球も好きである。","Ⅱ　テニスが好きでない人は、野球も好きでない。"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の推論ア、イ、ウのうち、必ず正しいといえるものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　サッカーが好きな人は、テニスも好きである。","イ　テニスが好きな人は、サッカーも好きである。","ウ　野球が好きでない人は、サッカーも好きでない。"],
+    opts:OPT3, ans:4,
+    exp:["Ⅰ：サッカー→野球。Ⅱの対偶は「野球が好きな人は、テニスも好きである」（野球→テニス）。","ア：サッカー→野球→テニス とつながるので必ず正しい（三段論法）。","イ：テニス→サッカー はⅠ・Ⅱの「逆」にあたり、必ず正しいとはいえない。","ウ：Ⅰの対偶なので必ず正しい。","よって E。"] }
+  ]},
+{ id:"conc1", cat:"濃度", stem:"容器Pには濃度10％の食塩水が200g、容器Qには濃度20％の食塩水が300g入っている。",
+  conds:[],
+  subs:[
+  { fmt:"テストセンター", ask:ASK9,
+    claims:["ア　PとQの食塩水をすべて混ぜると、濃度は15％になる。","イ　PとQを混ぜた食塩水に含まれる食塩の量は、Pに含まれる食塩の量の4倍である。"],
+    opts:OPT9, ans:6,
+    exp:["食塩の量はP：200×0.1＝20g、Q：300×0.2＝60g。","ア：混ぜると食塩80g、食塩水500g。80÷500＝16％。誤り（量が違うので、10％と20％の平均にはならない）。","イ：80÷20＝4倍。正しい。","よって G。"] }
+  ]}
+];
+
+
+
+const J10 = "AからIのいずれでもない";
+const CALC = [
+{ id:"wari1", code:"計01", group:"計算", cat:"割合と比", stem:"ある店の月間売上は1,200万円で、そのうち食品が45％、日用品が30％、残りが衣料品である。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) 衣料品の売上はいくらか。", opts:["180万円","240万円","270万円","300万円","330万円","360万円","420万円","450万円","540万円",J10], ans:3,
+    exp:["衣料品の割合は 100－45－30＝25％。","1,200万円×0.25＝300万円。"] },
+  { fmt:"テストセンター", ask:"(2) 翌月、食品の売上だけが20％増え、ほかの売上は変わらなかった。翌月の売上全体に占める食品の割合は何％か（必要なときは、最後に小数点以下第2位を四捨五入すること）。",
+    opts:["44.5％","45.0％","47.5％","48.0％","49.5％","50.0％","52.5％","54.0％","55.2％",J10], ans:4,
+    exp:["今月の食品は 1,200×0.45＝540万円。翌月は 540×1.2＝648万円で、108万円増える。","翌月の売上全体は 1,200＋108＝1,308万円。","648÷1,308＝0.4954… → 49.5％。全体も増えることを忘れて 54％ としないこと。"] }
+  ]},
+{ id:"wari2", code:"計02", group:"計算", cat:"割合と比", stem:"ある大学の学生のうち、40％が自宅から通学している。自宅から通学している学生の25％と、それ以外の学生の50％がアルバイトをしている。",
+  conds:[], subs:[
+  { fmt:"WEBテスティング", ask:"アルバイトをしている学生は、学生全体の何％か。", num:40, unit:"％",
+    exp:["全体を1（100％）とおく。自宅生は0.4、それ以外は0.6。","アルバイトをしているのは 0.4×0.25＋0.6×0.5＝0.1＋0.3＝0.4 → 40％。"] }
+  ]},
+{ id:"wari3", code:"計03", group:"計算", cat:"割合と比", stem:"あるクラブの女子部員は18人で、これは部員全体の45％にあたる。",
+  conds:[], subs:[
+  { fmt:"WEBテスティング", ask:"部員全体は何人か。", num:40, unit:"人",
+    exp:["割合のロジックで「全体」を求めるパターン。全体＝内訳の値÷内訳の割合。","18÷0.45＝40人。"] }
+  ]},
+{ id:"ryo1", code:"計04", group:"計算", cat:"料金の割引", stem:"ある遊園地の入場料は1人2,000円である。団体には割引があり、15人を超えた分は1人あたり1割引、30人を超えた分は1人あたり2割引になる。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) 40人で入場したときの入場料の総額はいくらか。", opts:["60,000円","64,000円","68,000円","70,000円","72,000円","73,000円","75,000円","77,000円","80,000円",J10], ans:5,
+    exp:["内訳に分ける：定価の15人／1割引の15人（16〜30人目）／2割引の10人（31〜40人目）。","2,000×15＋1,800×15＋1,600×10＝30,000＋27,000＋16,000＝73,000円。"] },
+  { fmt:"WEBテスティング", ask:"(2) 入場料の総額が49,800円だったとき、入場したのは何人か。", num:26, unit:"人",
+    exp:["15人までで 2,000×15＝30,000円。30人までなら 30,000＋1,800×15＝57,000円なので、人数は16〜30人の間。","(49,800－30,000)÷1,800＝11人。15＋11＝26人。"] }
+  ]},
+{ id:"ryo2", code:"計05", group:"計算", cat:"料金の割引", stem:"あるプールの利用料金は1回300円である。11回分の料金（3,300円）で12回利用できる回数券も売っている。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"このプールを20回利用するとき、最も安くなる支払い方での料金の総額はいくらか。", opts:["5,100円","5,400円","5,500円","5,700円","6,000円","6,300円","6,600円","6,900円","7,200円",J10], ans:3,
+    exp:["回数券1冊（12回分）3,300円＋残り8回を1回ずつ 300×8＝2,400円 → 5,700円。","回数券2冊（24回分）だと6,600円、すべて1回ずつだと6,000円なので、5,700円が最も安い。"] }
+  ]},
+{ id:"ryo3", code:"計06", group:"計算", cat:"料金の割引", stem:"ある商品は1個150円で売られている。ただし、50個を超えて買うと、超えた分は1個120円になる。",
+  conds:[], subs:[
+  { fmt:"WEBテスティング", ask:"代金の合計が13,500円だったとき、この商品を何個買ったか。", num:100, unit:"個",
+    exp:["50個までで 150×50＝7,500円。13,500円はこれより多いので、50個を超えている。","超えた分の代金は 13,500－7,500＝6,000円。6,000÷120＝50個。","50＋50＝100個。"] }
+  ]},
+{ id:"son1", code:"計07", group:"計算", cat:"損益", stem:"原価800円の商品に、原価の25％の利益を見込んで定価をつけた。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) 定価はいくらか。", opts:["850円","900円","960円","1,000円","1,040円","1,100円","1,200円","1,250円","1,300円",J10], ans:3,
+    exp:["定価＝仕入れ値（原価）＋見込み利益＝800＋800×0.25＝1,000円。"] },
+  { fmt:"テストセンター", ask:"(2) この商品を定価の1割引で売ったときの利益はいくらか。", opts:["20円","40円","50円","60円","80円","100円","120円","150円","200円",J10], ans:5,
+    exp:["販売価格＝定価－値引き＝1,000－100＝900円。","実現利益＝販売価格－仕入れ値＝900－800＝100円。"] }
+  ]},
+{ id:"son2", code:"計08", group:"計算", cat:"損益", stem:"ある商品を定価の2割引で売ったところ、原価の2割の利益が出た。この商品の原価は1,000円である。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"この商品の定価はいくらか。", opts:["1,150円","1,200円","1,250円","1,350円","1,400円","1,440円","1,500円","1,600円","1,750円",J10], ans:6,
+    exp:["販売価格＝原価＋利益＝1,000＋1,000×0.2＝1,200円。","販売価格は定価の 1－0.2＝0.8 にあたるので、定価＝1,200÷0.8＝1,500円。"] }
+  ]},
+{ id:"son3", code:"計09", group:"計算", cat:"損益", stem:"ある商品を1個500円で100個仕入れ、仕入れ値の3割の利益を見込んで定価をつけた。60個を定価で売り、残りはすべて定価の2割引で売った。",
+  conds:[], subs:[
+  { fmt:"WEBテスティング", ask:"利益の総額はいくらか。", num:9800, unit:"円",
+    exp:["定価＝500×1.3＝650円。2割引の販売価格＝650×0.8＝520円。","売上＝650×60＋520×40＝39,000＋20,800＝59,800円。","仕入れ＝500×100＝50,000円。利益＝59,800－50,000＝9,800円。"] }
+  ]},
+{ id:"shu1", code:"計10", group:"計算", cat:"集合", stem:"ある会社の社員120人に通勤手段を調査したところ、自転車を使う人が42人、電車を使う人が68人、どちらも使わない人が25人だった。",
+  conds:[], subs:[
+  { fmt:"WEBテスティング", ask:"自転車と電車の両方を使う人は何人か。", num:15, unit:"人",
+    exp:["どちらかを使う人は 120－25＝95人。","両方使う人＝42＋68－95＝15人（自転車と電車の人数を足すと、両方使う人を2回数えている）。"] }
+  ]},
+{ id:"shu2", code:"計11", group:"計算", cat:"集合", stem:"40人のクラスで調査したところ、犬を飼っている人は15人、猫を飼っている人は12人だった。また、犬を飼っていて猫を飼っていない人は10人だった。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) 犬と猫の両方を飼っている人は何人か。", opts:["2人","3人","4人","5人","6人","7人","8人","9人","10人",J10], ans:3,
+    exp:["カルノー表で、犬○の15人を「猫○」と「猫×」に分ける。猫×が10人なので、猫○（両方）は 15－10＝5人。"] },
+  { fmt:"WEBテスティング", ask:"(2) 犬も猫も飼っていない人は何人か。", num:18, unit:"人",
+    exp:["犬か猫の少なくとも一方を飼っている人＝15＋12－5＝22人。","どちらも飼っていない人＝40－22＝18人。"] }
+  ]},
+{ id:"shu3", code:"計12", group:"計算", cat:"集合", stem:"100人に、A新聞・B新聞・C新聞を読んでいるかを調査した。A新聞を読む人は60人、B新聞は45人、C新聞は30人だった。AとBの両方を読む人は20人、BとCの両方は10人、AとCの両方は15人で、3紙すべてを読む人は5人だった。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"3紙のどれも読んでいない人は何人か。", opts:["0人","5人","10人","15人","20人","25人","30人","35人","40人",J10], ans:1,
+    exp:["3つの集合では、少なくとも1紙を読む人＝(各紙の合計)－(2紙ずつの重なりの合計)＋(3紙すべて)。","60＋45＋30－(20＋10＋15)＋5＝95人。","どれも読んでいない人＝100－95＝5人。"] }
+  ]},
+{ id:"sei1", code:"計13", group:"計算", cat:"代金の精算", stem:"P、Q、Rの3人で旅行に行き、宿泊費36,000円はPが、交通費18,000円はQが、食事代9,000円はRが支払った。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"3人が同じ金額を負担するために、QとRがそれぞれPにお金を支払うとき、RがPに支払う金額はいくらか。", opts:["1,500円","3,000円","6,000円","9,000円","12,000円","15,000円","18,000円","21,000円","24,000円",J10], ans:4,
+    exp:["総額は 36,000＋18,000＋9,000＝63,000円。1人あたりの負担額は 21,000円。","精算額＝支払額－負担額。P：＋15,000円（払い過ぎ）、Q：－3,000円、R：－12,000円（支払い不足）。","RはPに12,000円、QはPに3,000円を支払う。"] }
+  ]},
+{ id:"sei2", code:"計14", group:"計算", cat:"代金の精算", stem:"XはYから2,000円を借りていた。その後、XとYの2人で食事に行き、代金6,000円をXが全額支払った。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"食事代を2人で同じ金額ずつ負担し、貸し借りもなくすには、どうすればよいか。", opts:["XがYに1,000円払う","XがYに2,000円払う","XがYに3,000円払う","XがYに5,000円払う","YがXに1,000円払う","YがXに2,000円払う","YがXに3,000円払う","YがXに5,000円払う","どちらも払う必要はない",J10], ans:4,
+    exp:["食事代の負担は1人3,000円。Xは6,000円払ったので、YはXに3,000円払う必要がある。","一方、XはYに2,000円返す必要がある。","差し引きすると、YがXに 3,000－2,000＝1,000円払えばよい。"] }
+  ]},
+{ id:"sei3", code:"計15", group:"計算", cat:"代金の精算", stem:"P、Q、Rの3人で、総額15,000円の費用を P：Q：R＝2：2：1 の割合で負担することにした。費用は全額Pが立て替えた。",
+  conds:[], subs:[
+  { fmt:"WEBテスティング", ask:"QがPに支払う金額はいくらか。", num:6000, unit:"円",
+    exp:["比の合計は 2＋2＋1＝5。Qの負担は 15,000×2/5＝6,000円。","Qはまだ何も払っていないので、6,000円をPに支払う。"] }
+  ]},
+{ id:"jun1", code:"計16", group:"計算", cat:"順列・組合せ", stem:"男子4人、女子3人の中から、3人の委員を選ぶ。",
+  conds:[], subs:[
+  { fmt:"WEBテスティング", ask:"(1) 選び方は全部で何通りか。", num:35, unit:"通り",
+    exp:["選ぶだけで並べないので組合せ。7C3＝(7×6×5)÷(3×2×1)＝35通り。"] },
+  { fmt:"テストセンター", ask:"(2) 女子が少なくとも1人含まれる選び方は何通りか。", opts:["24通り","27通り","28通り","30通り","31通り","32通り","33通り","34通り","35通り",J10], ans:4,
+    exp:["「少なくとも」は余事象。全体から「女子が1人もいない（3人とも男子）」を引く。","男子3人の選び方は 4C3＝4通り。35－4＝31通り。"] }
+  ]},
+{ id:"jun2", code:"計17", group:"計算", cat:"順列・組合せ", stem:"0、1、2、3、4の数字が1つずつ書かれた5枚のカードがある。このうち3枚を並べて3桁の整数をつくる。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) 3桁の整数は全部で何通りできるか。", opts:["12通り","24通り","36通り","48通り","60通り","64通り","80通り","100通り","125通り",J10], ans:3,
+    exp:["百の位は0以外の4通り。十の位は残り4枚から4通り、一の位は残り3枚から3通り。","4×4×3＝48通り。百の位に0が使えないことに注意（5×4×3＝60 は誤り）。"] },
+  { fmt:"WEBテスティング", ask:"(2) このうち偶数は何通りか。", num:30, unit:"通り",
+    exp:["一の位で場合分けする（同時に起こらないので和）。","一の位が0：百の位は残り4枚から4通り、十の位は3通り → 12通り。","一の位が2：百の位は0と2以外の3通り、十の位は残り3通り → 9通り。一の位が4も同じく9通り。","12＋9＋9＝30通り。"] }
+  ]},
+{ id:"jun3", code:"計18", group:"計算", cat:"順列・組合せ", stem:"P、Q、R、S、Tの5人が横一列に並ぶ。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"PとQが隣り合う並び方は何通りか。", opts:["6通り","12通り","20通り","24通り","36通り","48通り","72通り","96通り","120通り",J10], ans:5,
+    exp:["PとQをひとかたまりにすると、4つのものを並べることになり 4×3×2×1＝24通り。","かたまりの中のPとQの並び方が2通りあるので、24×2＝48通り。"] }
+  ]},
+{ id:"jun4", code:"計19", group:"計算", cat:"順列・組合せ", stem:"8人を、4人ずつ部屋Aと部屋Bに分ける。",
+  conds:[], subs:[
+  { fmt:"WEBテスティング", ask:"分け方は何通りか。", num:70, unit:"通り",
+    exp:["部屋Aに入る4人を選べば、残りの4人は自動的に部屋Bに決まる。","8C4＝(8×7×6×5)÷(4×3×2×1)＝70通り。部屋に名前があるので、2で割らない。"] }
+  ]},
+{ id:"kaku1", code:"計20", group:"計算", cat:"確率", stem:"大小2つのサイコロを同時に振る。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"出た目の和が7になる確率はいくらか。", opts:["1/36","1/12","1/9","5/36","1/6","7/36","2/9","1/4","1/3",J10], ans:4,
+    exp:["目の出方は全部で 6×6＝36通り。","和が7になるのは (1,6)(2,5)(3,4)(4,3)(5,2)(6,1) の6通り。6/36＝1/6。"] }
+  ]},
+{ id:"kaku2", code:"計21", group:"計算", cat:"確率", stem:"赤玉3個と白玉2個が入った袋から、同時に2個の玉を取り出す。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) 2個とも赤玉である確率はいくらか。", opts:["1/10","1/5","3/10","2/5","1/2","3/5","7/10","4/5","9/10",J10], ans:2,
+    exp:["取り出し方は全部で 5C2＝10通り。2個とも赤は 3C2＝3通り。3/10。"] },
+  { fmt:"テストセンター", ask:"(2) 少なくとも1個は白玉である確率はいくらか。", opts:["1/10","1/5","3/10","2/5","1/2","3/5","7/10","4/5","9/10",J10], ans:6,
+    exp:["「少なくとも」は余事象。「2個とも赤」以外なので 1－3/10＝7/10。"] }
+  ]},
+{ id:"kaku3", code:"計22", group:"計算", cat:"確率", stem:"10本のうち3本が当たりのくじがある。まずAが1本引き、引いたくじを戻さずに、続けてBが1本引く。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) Bが当たりを引く確率はいくらか。", opts:["1/30","1/15","1/10","2/15","1/5","3/10","1/3","2/5","1/2",J10], ans:5,
+    exp:["Aが当たりのとき：3/10×2/9＝6/90。Aがはずれのとき：7/10×3/9＝21/90。","この2つは同時に起こらないので和：27/90＝3/10。くじは引く順番に関係なく、当たる確率は同じ。"] },
+  { fmt:"テストセンター", ask:"(2) AとBの2人とも当たりを引く確率はいくらか。", opts:["1/30","1/15","1/10","2/15","1/5","3/10","1/3","2/5","1/2",J10], ans:1,
+    exp:["Aが当たる確率 3/10、そのあと残り9本中2本が当たりなので、Bが当たる確率は 2/9。","同時に起こるので積：3/10×2/9＝6/90＝1/15。"] }
+  ]},
+{ id:"kaku4", code:"計23", group:"計算", cat:"確率", stem:"1枚のコインを3回続けて投げる。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"少なくとも1回は表が出る確率はいくらか。", opts:["1/8","1/4","3/8","1/2","5/8","2/3","3/4","7/8","15/16",J10], ans:7,
+    exp:["余事象の「3回とも裏」の確率は 1/2×1/2×1/2＝1/8。","1－1/8＝7/8。"] }
+  ]}
+];
+
+const WEBQ = "空欄に当てはまる数値を求めなさい。";
+const CALC2 = [
+/* ---------- 順列・組合せ ---------- */
+{ id:"jun5", code:"計24", group:"計算", cat:"順列・組合せ", stem:"1、3、5、6、9の5つの数字を組み合わせて3けたの数を作る。ただし、同じ数字を何回用いてもよいものとする。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) いずれの位にも偶数が入っていない数は何通り作れるか。", opts:["12通り","24通り","27通り","48通り","60通り","64通り","81通り","125通り","243通り",J10], ans:5,
+    exp:["偶数は6だけなので、使える数字は1・3・5・9の4つ。","同じ数字を何回使ってもよいので、百・十・一の位はどれも4通り。4×4×4＝64通り（積の法則）。","「同じ数字は1回だけ」なら 4×3×2＝24通りになる。問題文の条件を必ず確認する。"] },
+  { fmt:"テストセンター", ask:"(2) 550より大きい数は何通り作れるか。", opts:["25通り","40通り","50通り","55通り","60通り","65通り","70通り","75通り","100通り",J10], ans:5,
+    exp:["一度に数えられないので、場合に分ける（同時に起こらないので最後に和）。","(i) 百の位が6か9：2×5×5＝50通り","(ii) 百の位が5で、十の位が6か9：2×5＝10通り","(iii) 百の位が5、十の位が5：551・553・555・556・559 の5通り（どれも550より大きい）","50＋10＋5＝65通り。"] }
+  ]},
+{ id:"jun6", code:"計25", group:"計算", cat:"順列・組合せ", stem:"1年生6人と2年生4人、合わせて10人の中から、委員を4人選ぶ。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) 1年生が2人、2年生が2人となるように選ぶとすると、選び方は何通りあるか。", opts:["21通り","24通り","36通り","45通り","60通り","90通り","120通り","180通り","210通り",J10], ans:5,
+    exp:["選ぶだけなので組合せ。1年生6人から2人：6C2＝(6×5)÷(2×1)＝15通り。","2年生4人から2人：4C2＝(4×3)÷(2×1)＝6通り。","1年生の選び方「かつ」2年生の選び方なので積：15×6＝90通り（15＋6＝21 ではない）。"] },
+  { fmt:"テストセンター", ask:"(2) 2年生が少なくとも1人含まれるように選ぶとすると、選び方は何通りあるか。", opts:["15通り","90通り","120通り","150通り","180通り","194通り","195通り","205通り","210通り",J10], ans:6,
+    exp:["「少なくとも」は余事象。全体から「2年生が1人もいない（4人とも1年生）」を引く。","全体：10C4＝(10×9×8×7)÷(4×3×2×1)＝210通り。","4人とも1年生：6C4＝6C2＝15通り。","210－15＝195通り。"] }
+  ]},
+{ id:"jun7", code:"計26", group:"計算", cat:"順列・組合せ", stem:"P、Q、R、S、T、Uの6人が横一列に並ぶ。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) PとQが両端に並ぶ並び方は何通りあるか。", opts:["12通り","24通り","36通り","48通り","72通り","96通り","120通り","240通り","720通り",J10], ans:3,
+    exp:["両端の2か所にPとQが並ぶ並び方は、P左・Q右か、Q左・P右の2通り。","残りの4人を真ん中の4か所に並べる：4×3×2×1＝24通り。","2×24＝48通り。"] },
+  { fmt:"テストセンター", ask:"(2) PとQが隣り合わない並び方は何通りあるか。", opts:["120通り","240通り","360通り","400通り","432通り","480通り","540通り","600通り","720通り",J10], ans:5,
+    exp:["「隣り合わない」は直接数えにくいので、全体から「隣り合う」を引く（余事象）。","全体：6人の並び方 6×5×4×3×2×1＝720通り。","隣り合う：PとQをひとかたまりにして5つを並べる 5×4×3×2×1＝120通り、かたまりの中の並びが2通り → 240通り。","720－240＝480通り。"] }
+  ]},
+{ id:"jun8", code:"計27", group:"計算", cat:"順列・組合せ", stem:"8人のサークルがある。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) 部長・副部長・会計を1人ずつ選ぶ（兼任はしない）。選び方は何通りあるか。", opts:["24通り","56通り","112通り","168通り","210通り","256通り","336通り","448通り","512通り",J10], ans:6,
+    exp:["部長・副部長・会計は役割が違うので、選んだ3人を入れ替えると別の選び方になる → 順列。","部長8通り×副部長7通り×会計6通り＝336通り。"] },
+  { fmt:"テストセンター", ask:"(2) 部長を1人と、それ以外に役割のない委員を2人選ぶ。選び方は何通りあるか。", opts:["28通り","56通り","84通り","112通り","168通り","196通り","224通り","336通り","448通り",J10], ans:4,
+    exp:["部長は8通り。残り7人から委員2人を選ぶ。委員2人は入れ替えても同じなので組合せ：7C2＝(7×6)÷(2×1)＝21通り。","8×21＝168通り。","(1)との違い：役割があるところは順列、役割がないところは組合せ。"] }
+  ]},
+{ id:"jun9", code:"計28", group:"計算", cat:"順列・組合せ", stem:"［問い］A、A、A、B、B、Cの6枚の文字カードを、横一列に並べる。並べ方は［　　］通りある。",
+  conds:[], subs:[
+  { fmt:"WEBテスティング", ask:WEBQ, num:60, unit:"通り",
+    exp:["同じものを含む順列。数が少ないものから置き場所を決める。","Cの場所：6か所から1つ → 6通り。Bの場所：残り5か所から2つ（Bどうしは区別しない）→ 5C2＝10通り。Aは残りの3か所に自動的に入る → 1通り。","6×10×1＝60通り。（公式なら 6!÷(3!×2!×1!)＝720÷12＝60）"] }
+  ]},
+{ id:"jun10", code:"計29", group:"計算", cat:"順列・組合せ", stem:"［問い］1円玉が3枚、10円玉が2枚、50円玉が1枚ある。これらの一部または全部を使って、ちょうど支払える金額は［　　］通りある。",
+  conds:[], subs:[
+  { fmt:"WEBテスティング", ask:WEBQ, num:23, unit:"通り",
+    exp:["1円玉の使い方は0〜3枚の4通り、10円玉は0〜2枚の3通り、50円玉は0〜1枚の2通り。","どの組み合わせでも金額は重ならないので、硬貨の組み合わせの数＝金額の数。4×3×2＝24通り。","ここから「1枚も使わない（0円）」の1通りを引く → 23通り。最後に当てはまらない場合を引くのを忘れない。"] }
+  ]},
+{ id:"jun11", code:"計30", group:"計算", cat:"順列・組合せ", stem:"6人を、2人ずつ班A、班B、班Cの3つに分ける。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"分け方は何通りあるか。", opts:["15通り","20通り","30通り","45通り","60通り","90通り","120通り","180通り","720通り",J10], ans:5,
+    exp:["班Aの2人：6C2＝15通り。班Bの2人：残り4人から 4C2＝6通り。班C：残り2人で1通り。","同時に決まるので積：15×6×1＝90通り。","班に名前があるので割らない（名前がなければ、班の並べ方3×2×1＝6で割って15通り）。"] }
+  ]},
+{ id:"jun12", code:"計31", group:"計算", cat:"順列・組合せ", stem:"ある店のランチは、主菜4種類から1つと、飲み物5種類から1つを選ぶ。さらに、副菜3種類から1つ選ぶか、その代わりにスープ2種類から1つ選ぶ。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"ランチの注文の仕方は何通りあるか。", opts:["14通り","24通り","40通り","60通り","80通り","100通り","120通り","150通り","180通り",J10], ans:5,
+    exp:["副菜かスープのどちらか一方なので、ここは和：3＋2＝5通り。","主菜「かつ」副菜orスープ「かつ」飲み物なので積：4×5×5＝100通り。","副菜とスープを両方選ぶと勘違いすると 4×3×2×5＝120通りになる。"] }
+  ]},
+/* ---------- 確率 ---------- */
+{ id:"kaku5", code:"計32", group:"計算", cat:"確率", stem:"6本のうち2本が当たりのくじがある。P、Qの順に1本ずつ引く。引いたくじはもとに戻さない。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) P、Qがともに当たる確率はいくらか。", opts:["1/36","1/30","1/18","1/15","1/9","2/15","1/5","4/15","1/3",J10], ans:3,
+    exp:["Pが当たる確率：6本中2本 → 2/6＝1/3。","Pが当たったあとは5本中1本が当たり → Qが当たる確率 1/5。","「かつ」なので積：1/3×1/5＝1/15。"] },
+  { fmt:"テストセンター", ask:"(2) PとQのうち、どちらか1人だけが当たる確率はいくらか。", opts:["1/15","4/15","1/3","2/5","4/9","7/15","8/15","3/5","2/3",J10], ans:6,
+    exp:["「Pだけ当たる」と「Qだけ当たる」に分けて足す。","Pだけ：Pが当たり（2/6）かつQがはずれ（4/5）→ 2/6×4/5＝8/30。","Qだけ：Pがはずれ（4/6）かつQが当たり（2/5）→ 4/6×2/5＝8/30。","8/30＋8/30＝16/30＝8/15。Pが当たる確率だけを答えないこと。"] }
+  ]},
+{ id:"kaku6", code:"計33", group:"計算", cat:"確率", stem:"1から10までの数字が1つずつ書かれた10枚のカードがある。ここから1枚引いて数字を確認したあと、そのカードをもとに戻してよく切り、もう一度1枚引く。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) 2枚のうち、1枚だけが3の倍数である確率はいくらか。", opts:["9/100","3/20","21/100","3/10","7/20","21/50","49/100","1/2","3/5",J10], ans:5,
+    exp:["3の倍数は3・6・9の3枚。戻すので毎回、3の倍数の確率は3/10、それ以外は7/10。","1回目だけ3の倍数：3/10×7/10＝21/100。2回目だけ3の倍数：7/10×3/10＝21/100。","21/100＋21/100＝42/100＝21/50。1回目だけの場合しか数えない（21/100）のは典型的なミス。"] },
+  { fmt:"テストセンター", ask:"(2) 2枚のうち、少なくとも1枚は3の倍数以外である確率はいくらか。", opts:["9/100","21/50","49/100","51/100","7/10","79/100","21/25","91/100","99/100",J10], ans:7,
+    exp:["「少なくとも」は余事象。反対は「2枚とも3の倍数」：3/10×3/10＝9/100。","1－9/100＝91/100。"] }
+  ]},
+{ id:"kaku7", code:"計34", group:"計算", cat:"確率", stem:"ある人が資格試験Pと資格試験Qを受ける。Pに合格する確率は0.6、Qに合格する確率は0.75である。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) PかQのいずれか一方だけに合格する確率はいくらか（必要なときは、最後に小数点以下第3位を四捨五入すること）。", opts:["0.10","0.15","0.30","0.35","0.45","0.50","0.55","0.60","0.90",J10], ans:4,
+    exp:["Pだけ合格：Pに合格（0.6）かつQに不合格（1－0.75＝0.25）→ 0.6×0.25＝0.15。","Qだけ合格：Pに不合格（0.4）かつQに合格（0.75）→ 0.4×0.75＝0.30。","0.15＋0.30＝0.45。"] },
+  { fmt:"テストセンター", ask:"(2) PとQの少なくとも一方に合格する確率はいくらか（必要なときは、最後に小数点以下第3位を四捨五入すること）。", opts:["0.10","0.35","0.45","0.55","0.60","0.75","0.80","0.85","0.90",J10], ans:8,
+    exp:["余事象は「両方とも不合格」：0.4×0.25＝0.10。","1－0.10＝0.90。"] }
+  ]},
+{ id:"kaku8", code:"計35", group:"計算", cat:"確率", stem:"［問い］赤玉4個と白玉3個が入った袋から、同時に3個の玉を取り出す。3個とも同じ色である確率は［　　］／［　　］である。約分した分数で答えなさい。",
+  conds:[], subs:[
+  { fmt:"WEBテスティング", ask:WEBQ, frac:[1,7],
+    exp:["すべての場合の数：7個から3個を選ぶ組合せ 7C3＝(7×6×5)÷(3×2×1)＝35通り。","3個とも赤：4C3＝4通り。3個とも白：3C3＝1通り。どちらか一方なので和：5通り。","5/35＝1/7。"] }
+  ]},
+{ id:"kaku9", code:"計36", group:"計算", cat:"確率", stem:"［問い］100円玉が2枚、50円玉が2枚ある。この4枚の硬貨を同時に投げ、表が出た硬貨の金額を足す。金額の合計が150円になる確率は［　　］／［　　］である。約分した分数で答えなさい。",
+  conds:[], subs:[
+  { fmt:"WEBテスティング", ask:WEBQ, frac:[1,4],
+    exp:["150円になるのは「100円玉1枚と50円玉1枚だけが表」のときだけ（50円玉は2枚しかないので50×3は作れない）。","100円玉のうち1枚だけ表：2通り。50円玉のうち1枚だけ表：2通り。2×2＝4通り。","硬貨4枚の表裏の出方は 2×2×2×2＝16通り。4/16＝1/4。"] }
+  ]},
+{ id:"kaku10", code:"計37", group:"計算", cat:"確率", stem:"1個のサイコロを2回続けて振る。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"1回目に出た目が、2回目に出た目より大きくなる確率はいくらか。", opts:["1/6","1/4","5/18","1/3","5/12","4/9","1/2","7/12","2/3",J10], ans:4,
+    exp:["目の出方は 6×6＝36通り。","同じ目になるのは6通り。残り30通りは「1回目が大きい」と「2回目が大きい」が同じ数ずつなので、30÷2＝15通り。","15/36＝5/12。"] }
+  ]},
+{ id:"kaku11", code:"計38", group:"計算", cat:"確率", stem:"［問い］9本のうち3本が当たりのくじがある。4人が順に1本ずつ引き、引いたくじはもとに戻さない。4人とも当たりを引かない確率は［　　］／［　　］である。約分した分数で答えなさい。",
+  conds:[], subs:[
+  { fmt:"WEBテスティング", ask:WEBQ, frac:[5,42],
+    exp:["4人ともはずれ＝はずれ6本の中から4本を引く。","すべての引き方：9C4＝126通り。4本ともはずれ：6C4＝6C2＝15通り。","15/126＝5/42。","別解（積の法則）：6/9×5/8×4/7×3/6＝5/42。"] }
+  ]},
+/* ---------- 損益 ---------- */
+{ id:"son4", code:"計39", group:"計算", cat:"損益", stem:"ある店では、定価の2割引で売ると300円の利益が得られるように、すべての商品の価格を設定している。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) 仕入れ値が900円の商品を定価で売ったときの利益はいくらか。", opts:["240円","300円","360円","450円","500円","540円","600円","1,200円","1,500円",J10], ans:6,
+    exp:["2割引での売価＝仕入れ値＋利益＝900＋300＝1,200円。","売価は定価の 1－0.2＝0.8 なので、定価＝1,200÷0.8＝1,500円。","定価での利益＝1,500－900＝600円。"] },
+  { fmt:"テストセンター", ask:"(2) ある商品を定価の1割引で売ったところ、利益は540円だった。この商品の定価はいくらか。", opts:["1,200円","1,500円","1,800円","2,000円","2,160円","2,400円","2,700円","3,000円","5,400円",J10], ans:5,
+    exp:["同じ商品を2割引で売ると利益300円、1割引で売ると利益540円。","割引率の差は「定価の1割」。利益の差 540－300＝240円が、定価の1割にあたる。","定価＝240÷0.1＝2,400円。"] }
+  ]},
+{ id:"son5", code:"計40", group:"計算", cat:"損益", stem:"ある商店では、商品Xを50個仕入れ、仕入れ値に30％の利益をのせて定価を設定した。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"商品Xを定価で30個売ったあと、残りを定価の2割引にしたところ、すべて売り切れて4,900円の利益が得られた。商品Xの仕入れ値はいくらか。", opts:["350円","400円","420円","450円","480円","500円","520円","550円","600円",J10], ans:5,
+    exp:["仕入れ値をx円とすると、定価は1.3x円で、1個の利益は0.3x円。","2割引の売価は 1.3x×0.8＝1.04x円で、1個の利益は0.04x円。","利益の合計：0.3x×30＋0.04x×20＝9x＋0.8x＝9.8x＝4,900。","x＝4,900÷9.8＝500円。"] }
+  ]},
+{ id:"son6", code:"計41", group:"計算", cat:"損益", stem:"ある商店では、商品Yを1個400円で80個仕入れ、定価を560円とした。ただし、2個まとめて買う場合は2個で900円とした。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"商品Yがすべて売り切れ、利益は8,400円だった。商品Yは定価で何個売れたか。", opts:["20個","24個","30個","36個","40個","44個","48個","50個","60個",J10], ans:4,
+    exp:["1個あたりの利益：定価 560－400＝160円、2個まとめて（1個450円）450－400＝50円。","定価で売れた個数をy個とすると、まとめ買いは (80－y)個。","160y＋50(80－y)＝8,400 → 110y＋4,000＝8,400 → 110y＝4,400 → y＝40個。"] }
+  ]},
+{ id:"son7", code:"計42", group:"計算", cat:"損益", stem:"［問い］ある品物に、仕入れ値の25％増しの定価をつけた。セール期間中は割引価格で売ったところ、仕入れ値の5％の利益が得られた。セール期間中は定価の［　　］％引きで売ったことになる（必要なときは、最後に小数点以下第1位を四捨五入すること）。",
+  conds:[], subs:[
+  { fmt:"WEBテスティング", ask:WEBQ, num:16, unit:"％",
+    exp:["仕入れ値を100円と仮定する。定価は125円、セール価格は 100＋5＝105円。","割引額＝125－105＝20円。割引率＝20÷125＝0.16 → 16％引き。","（式で表すと 1.05x÷1.25x＝0.84 → 定価の84％で売った → 16％引き）"] }
+  ]},
+{ id:"son8", code:"計43", group:"計算", cat:"損益", stem:"ある商品に、原価の何割かの利益を見込んで定価をつけた。この商品を定価の15％引きで売ったところ、原価の2％の利益が得られた。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"定価をつけたとき、原価の何割の利益を見込んでいたか。", opts:["1割","1割5分","1割7分","2割","2割2分","2割5分","3割","3割5分","4割",J10], ans:3,
+    exp:["原価を1とする。売価は原価の1.02。","売価は定価の 1－0.15＝0.85 なので、定価＝1.02÷0.85＝1.2。","定価は原価の1.2倍 → 2割の利益を見込んでいた。"] }
+  ]},
+{ id:"son9", code:"計44", group:"計算", cat:"損益", stem:"ある商品を1個600円で100個仕入れ、仕入れ値の5割増しの定価をつけた。70個売れた時点で、残りをすべて定価の半額にして売り切った。",
+  conds:[], subs:[
+  { fmt:"WEBテスティング", ask:"利益の総額はいくらか。", num:16500, unit:"円",
+    exp:["定価＝600×1.5＝900円。半額は450円。","売上＝900×70＋450×30＝63,000＋13,500＝76,500円。","仕入れ＝600×100＝60,000円。利益＝76,500－60,000＝16,500円。","半額の450円は仕入れ値600円より安く、30個分は損失になっていることにも注意。"] }
+  ]}
+];
+
+const OPT_INFO = ["アだけ","イだけ","ウだけ","アとイの両方","アとウの両方","イとウの両方","アとイとウのすべて","ア、イ、ウのいずれが加わっても確定しない"];
+const OPT_KIMARU = ["アだけでわかるが、イだけではわからない","イだけでわかるが、アだけではわからない","アとイの両方でわかるが、片方だけではわからない","アだけでも、イだけでもわかる","アとイの両方があってもわからない"];
+const DATA2 = [
+{ id:"order2", code:"推22", group:"推論", cat:"順序", stem:"P、Q、R、S、Tの5人がマラソン大会に出場した。ゴールした順番について、次のことがわかっている。",
+  conds:["Ⅰ　QはPより後にゴールした。","Ⅱ　RはQのすぐ後にゴールした。","Ⅲ　Sは1位でも5位でもなかった。","Ⅳ　同着の人はいない。"],
+  subs:[
+  { fmt:"テストセンター", ask:"(1) 次の推論ア、イ、ウのうち、必ず正しいといえるものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Pは3位以内でゴールした。","イ　Rは3位でゴールした。","ウ　Tは4位ではなかった。"], opts:OPT3, ans:4,
+    exp:["「QR」を1つのかたまりにし、PはQより前、Sは2〜4位という条件で並べる。","ありうるのは PQRST / PSQRT / PSTQR / PTSQR / TPSQR / TSPQR の6通り。","ア：Pは1〜3位のどれか。必ず正しい。","イ：Rは3〜5位のどれにもなりうる。必ずとはいえない。","ウ：Tは1・2・3・5位で、4位になる並びはない。必ず正しい。","よって E。"] },
+  { fmt:"テストセンター", ask:"(2) Tが1位だったとき、Qは何位だったか。", opts:["1位","2位","3位","4位","5位"], ans:3,
+    exp:["Tが1位なのは TPSQR と TSPQR の2通り。どちらでもQは4位。PとSの順位は決まらないが、Qは決まる。"] }
+  ]},
+{ id:"order3", code:"推23", group:"推論", cat:"順序", stem:"A、B、C、D、E、Fの6人が会場に到着した順番について、次のことがわかっている。",
+  conds:["Ⅰ　AとBの間には、ちょうど2人が到着した。","Ⅱ　C、D、Eはこの順に到着した（続けて到着したとは限らない）。","Ⅲ　Fは2番目に到着した。","Ⅳ　AはCより先に到着した。","Ⅴ　同時に到着した人はいない。"],
+  subs:[
+  { fmt:"テストセンター", ask:"Bは何番目に到着したか。", opts:["1番目","2番目","3番目","4番目","5番目","6番目"], ans:3,
+    exp:["C→D→Eの順で、AはCより先。Fが2番目なので、Aが入れるのは1番目か3番目。","Aが3番目だと、C・D・Eは4〜6番目に入るしかなく、Bは1番目になる。するとAとBの間は1人（F）だけで、条件Ⅰに合わない。","Aが1番目なら、Bは4番目（間に2人）。残りの3・5・6番目に C→D→E が入る。","並びは A F C B D E。Bは4番目。"] }
+  ]},
+{ id:"info5", code:"推24", group:"推論", cat:"情報の追加", stem:"W、X、Y、Zの4チームが得点を競った。順位について、次のことがわかっている。",
+  conds:["Ⅰ　WはXより順位が上だった。","Ⅱ　Yは1位ではなかった。","Ⅲ　同じ順位のチームはない。"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の情報ア、イ、ウのうち、それ1つだけが加われば4チームすべての順位が確定するものをすべて挙げているのはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Zは4位だった。","イ　YはWより順位が上だった。","ウ　Xは2位だった。"], opts:OPT_INFO, ans:1,
+    exp:["1位はWかZ。ありうる並びは WXYZ / WXZY / WYXZ / WYZX / WZXY / WZYX / ZWXY / ZWYX / ZYWX の9通り。","ア：Zが4位なのは WXYZ と WYXZ の2通り。確定しない。","イ：Y＞W なら、Yは1位ではないので1位はZ。Z→Y→W→X の ZYWX に確定する。","ウ：Xが2位なのは WXYZ と WXZY の2通り。確定しない。","よって B。"] }
+  ]},
+{ id:"info6", code:"推25", group:"推論", cat:"情報の追加", stem:"A、B、C、D、E、Fの6人が100m走を行った。順位について、次のことがわかっている。",
+  conds:["Ⅰ　A、B、Cの3人は、この順にゴールした（続けてゴールしたとは限らない）。","Ⅱ　DはEより先にゴールし、EはCより先にゴールした。","Ⅲ　FとAは続けてゴールした（どちらが先かはわからない）。","Ⅳ　同着の人はいない。"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の情報ア、イ、ウのうち、それ1つだけが加われば6人全員の順位が確定するものをすべて挙げているのはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Aは4位だった。","イ　Bは3位だった。","ウ　Fは4位だった。"], opts:OPT_INFO, ans:4,
+    exp:["Cは最後（6位）に決まる（A・B・D・Eより後なので）。残りの1〜5位を、A→B、D→E、FとAが隣、で並べると12通りある。","ア：Aが4位なら、Bは5位、FはAの隣で3位。1・2位に D→E が入り、DEFABC に確定する。","イ：Bが3位なのは AFBDEC と FABDEC の2通り。確定しない。","ウ：Fが4位なら、Aは3位か5位。Aが5位だとBが入る場所がないので、Aは3位、Bは5位。1・2位に D→E が入り、DEAFBC に確定する。","よって E。候補が多いときは、まず「決まっている人（ここではC）」を探すと速い。"] }
+  ]},
+{ id:"breakdown2", code:"推26", group:"推論", cat:"内訳", stem:"50人が、P、Q、R、Sの4つの企画の中から最もよいと思うものに1票ずつ投票した。結果について、次のことがわかっている。",
+  conds:["Ⅰ　得票数は多い順にP、Q、R、Sだった。","Ⅱ　どの企画にも3票以上入り、同じ得票数の企画はなかった。","Ⅲ　無効票や棄権はなかった。"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の推論ア、イ、ウのうち、必ずしも誤りとはいえないものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Pの得票数が20票のとき、Sの得票数は10票である。","イ　Qの得票数が10票のとき、Rの得票数は9票である。","ウ　Pの得票数は14票である。"], opts:OPT3, ans:5,
+    exp:["ア：P20・S10だと、QとRの合計は20票。ところが 20＞Q＞R＞10 なので、QとRの合計は最低でも 12＋11＝23票になり、合わない。誤り。","イ：Q10・R9なら、P＋S＝31。例えば P28・S3 で成り立つ。ありうる。","ウ：P14なら、Q＋R＋S＝36。Q13・R12・S11 で成り立つ。ありうる（Pの最少は14票）。","よって F。"] }
+  ]},
+{ id:"breakdown3", code:"推27", group:"推論", cat:"内訳", stem:"30個のボールを、箱W、X、Y、Zの4つに分けて入れた。次のことがわかっている。",
+  conds:["Ⅰ　どの箱にも2個以上入っている。","Ⅱ　4つの箱に入っている個数はすべて異なる。","Ⅲ　最も多く入っているのはXである。","Ⅳ　Yに入っている個数は、Zに入っている個数のちょうど2倍である。"],
+  subs:[
+  { fmt:"テストセンター", ask:"Xに入っている個数として考えられる最も少ない数はいくつか。", opts:["8個","9個","10個","11個","12個","13個","14個","15個","16個",J10], ans:3,
+    exp:["Xを小さくするには、ほかの箱をできるだけXに近い数（Xより小さい）にする。","X＝10だと、残り20個をW・Y・Zに分ける。どれも9個以下で異なり、Y＝2Z。Zを4にするとY＝8、W＝8でYと同じになり不可。Z＝3→Y＝6、W＝11（Xより多い）で不可。Z＝5→Y＝10（Xと同じ）で不可。成り立たない。","X＝11なら、例えば W10・Y6・Z3（合計30）で成り立つ。","よって最も少ないのは11個。（最大値・最小値の問題は、ぎりぎりの値から順に試す）"] }
+  ]},
+{ id:"say6", code:"推28", group:"推論", cat:"発言", stem:"2けたの整数を1つ選んだ。選んだ数について、P、Q、Rの3人が次のように発言した。",
+  conds:["P「4の倍数である」","Q「偶数である」","R「一の位の数字が偶数である」"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の推論ア、イ、ウのうち、正しいものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Pが正しければ、Qも必ず正しい。","イ　Qが正しければ、Rも必ず正しい。","ウ　Rが正しければ、Pも必ず正しい。"], opts:OPT3, ans:3,
+    exp:["ア：4の倍数はすべて偶数。正しい。","イ：偶数かどうかは一の位で決まるので、偶数なら一の位は偶数。正しい。","ウ：10や14は一の位が偶数だが4の倍数ではない（反例）。誤り。","よって D。"] }
+  ]},
+{ id:"say7", code:"推29", group:"推論", cat:"発言", stem:"3個のサイコロを同時に振った。出た目について、X、Y、Zの3人が次のように発言した。",
+  conds:["X「3個の目の和は10である」","Y「少なくとも1個は4以上の目である」","Z「3個とも異なる目である」"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の推論ア、イ、ウのうち、正しいものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Xが正しければ、Yも必ず正しい。","イ　Xが正しければ、Zも必ず正しい。","ウ　Zが正しければ、Yも必ず正しい。"], opts:OPT3, ans:0,
+    exp:["ア：3個とも3以下なら和は最大9なので、和が10なら少なくとも1個は4以上。正しい。","イ：4・4・2 や 3・3・4 のように、和が10でも同じ目を含む場合がある（反例）。誤り。","ウ：1・2・3 は3個とも異なるが、4以上の目がない（反例）。誤り。","よって A。"] }
+  ]},
+{ id:"avg3", code:"推30", group:"推論", cat:"平均", stem:"A、B、C、D、Eの5人がテストを受けた。5人の平均点は62点だった。また、Aを除いた4人の平均点は60点、Eを除いた4人の平均点は64点だった。",
+  conds:[],
+  subs:[
+  { fmt:"テストセンター", ask:ASK9,
+    claims:["ア　AとEの点数の差は16点である。","イ　B、C、Dの3人の平均点は62点である。"], opts:OPT9, ans:0,
+    exp:["5人の合計は 62×5＝310点。A以外の合計 60×4＝240点 → A＝70点。E以外の合計 64×4＝256点 → E＝54点。","ア：70－54＝16点。正しい。","イ：B＋C＋D＝310－70－54＝186点。186÷3＝62点。正しい。","よって A。"] }
+  ]},
+{ id:"avg4", code:"推31", group:"推論", cat:"平均", stem:"P、Q、R、Sの4人がテストを受けた。点数はすべて整数で、4人とも異なる。4人の平均点は75点で、最高点は90点、最低点は62点だった。",
+  conds:[],
+  subs:[
+  { fmt:"テストセンター", ask:"2番目に高い人の点数として考えられる最も低い点数は何点か。", opts:["73点","74点","75点","76点","77点","78点","80点","85点","89点",J10], ans:2,
+    exp:["4人の合計は 75×4＝300点。最高点と最低点を除いた2人の合計は 300－90－62＝148点。","この2人は点数が異なるので、2番目の人は 148÷2＝74点より高い。","2番目が74点だと3番目も74点になり異なるという条件に反する。2番目75点・3番目73点なら成り立つ。","よって最も低いのは75点。"] }
+  ]},
+{ id:"density2", code:"推32", group:"推論", cat:"人口密度", stem:"次の表は、X市とY市の人口密度（1km²あたりの人口）と面積を示したものである。",
+  table:{head:["市","人口密度","面積（km²）"],rows:[["X市","400","50"],["Y市","250","30"]]},
+  conds:[],
+  subs:[
+  { fmt:"テストセンター", ask:ASK9,
+    claims:["ア　X市とY市を合わせた地域の人口密度は325である。","イ　X市の人口は、Y市の人口の2倍以上である。"], opts:OPT9, ans:6,
+    exp:["人口＝人口密度×面積。X市：400×50＝20,000人、Y市：250×30＝7,500人。","ア：合わせると人口27,500人、面積80km²。27,500÷80≒344。325（2つの人口密度の平均）ではない。誤り。","イ：20,000÷7,500≒2.7倍。2倍以上なので正しい。","よって G。人口密度は単純に平均してはいけない。"] }
+  ]},
+{ id:"position2", code:"推33", group:"推論", cat:"位置関係", stem:"上下2段、左右3列のロッカーがある。上段は左から1、2、3番、下段は左から4、5、6番で、4番は1番の真下にある。P、Q、R、S、T、Uの6人が1つずつ使っており、次のことがわかっている。",
+  conds:["Ⅰ　Pは上段の真ん中のロッカーを使っている。","Ⅱ　Qは下段の右端のロッカーを使っている。","Ⅲ　RとSは同じ段で、隣り合ったロッカーを使っている。","Ⅳ　Tは左端の列のロッカーを使っている。"],
+  subs:[
+  { fmt:"テストセンター", ask:"(1) 3番のロッカーを使っているのは誰か。", opts:["P","Q","R","S","T","U"], ans:5,
+    exp:["上段は2番がPなので、RとSが上段で隣り合うことはできない。下段は6番がQなので、RとSは4番と5番。","Tは左端の列で4番はRかSなので、Tは1番。残る3番はU。"] },
+  { fmt:"テストセンター", ask:"(2) 次の推論ア、イ、ウのうち、必ず正しいといえるものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　Tのロッカーの真下はRかSである。","イ　Rは下段の左端のロッカーを使っている。","ウ　Uのロッカーの真下はQである。"], opts:OPT3, ans:4,
+    exp:["配置は 上段：T・P・U、下段：R・S・Q（RとSは入れ替わりうる）。","ア：Tの真下の4番はRかS。必ず正しい。","イ：4番がSの場合もあるので、必ずとはいえない。","ウ：Uの3番の真下は6番のQ。必ず正しい。","よって E。"] }
+  ]},
+{ id:"position3", code:"推34", group:"推論", cat:"位置関係", stem:"A、B、C、D、E、Fの6人が、円形のテーブルに等しい間隔で座った。次のことがわかっている。",
+  conds:["Ⅰ　AとDは向かい合って座っている。","Ⅱ　BとCは隣り合って座っている。","Ⅲ　AとBは隣り合っていない。","Ⅳ　Aから時計回りに数えて1つ目の席にはEが座っている。"],
+  subs:[
+  { fmt:"テストセンター", ask:"Fと向かい合って座っているのは誰か。", opts:["A","B","C","D","E"], ans:2,
+    exp:["Aの席を①として、時計回りに②〜⑥とする。Dは向かいの④、Eは②。","残りの③⑤⑥にB・C・Fが座る。BとCは隣り合うので⑤⑥か、③と…（③の隣は②④で埋まっている）→ BとCは⑤⑥、Fは③。","Bは⑥だとAの隣になるので、Bは⑤、Cは⑥。","Fは③、向かいは⑥のC。"] }
+  ]},
+{ id:"match2", code:"推35", group:"推論", cat:"対戦", stem:"A、B、C、Dの4チームが、総当たり戦（どのチームとも1回ずつ対戦）でサッカーの試合を行った。勝ちは3点、引き分けは1点、負けは0点の勝ち点が入る。結果について、次のことがわかっている。",
+  conds:["Ⅰ　Aの勝ち点は7点だった。","Ⅱ　AとBの試合は引き分けだった。","Ⅲ　Dは3試合とも負けた。","Ⅳ　Cの勝ち点は4点だった。"],
+  subs:[
+  { fmt:"テストセンター", ask:"Bの勝ち点は何点か。", opts:["1点","2点","3点","4点","5点","6点","7点","9点",J10.replace("AからI","AからH")], ans:4,
+    exp:["Aは7点＝2勝1分。Bとは引き分けなので、AはCとDに勝った。","Dは全敗なので、BとCはどちらもDに勝った（3点ずつ）。","Cは Aに負け（0）、Dに勝ち（3）で3点。合計4点なので、BとCの試合は引き分け（1点）。","Bは Aと引き分け（1）＋Cと引き分け（1）＋Dに勝ち（3）＝5点。"] }
+  ]},
+{ id:"int3", code:"推36", group:"推論", cat:"整数", stem:"1けたの正の整数X、Y、Zについて、次のことがわかっている。",
+  conds:["Ⅰ　X＜Y＜Z である。","Ⅱ　X、Y、Zの和は18である。","Ⅲ　ZとXの差は4である。"],
+  subs:[
+  { fmt:"テストセンター", ask:"Yはいくつか。", opts:["3","4","5","6","7","8","9",J10.replace("AからI","AからG")], ans:3,
+    exp:["Z＝X＋4 を代入すると、X＋Y＋X＋4＝18 → Y＝14－2X。","X＜Y＜X＋4 なので、X＜14－2X → X＜4.7、14－2X＜X＋4 → X＞3.3。","よって X＝4、Y＝6、Z＝8。"] }
+  ]},
+{ id:"int4", code:"推37", group:"推論", cat:"整数", stem:"ある店で、りんごとみかんを売っている。値段はどちらも1個あたり整数の金額である。",
+  conds:[],
+  subs:[
+  { fmt:"テストセンター", ask:"次の情報ア、イのうち、どれがあれば【問い】の答えがわかるか。AからEまでの中から1つ選びなさい。　【問い】りんご1個の値段はいくらか。",
+    claims:["ア　りんご2個とみかん3個を買うと、代金は540円である。","イ　りんご1個の値段は、みかん1個の値段より60円高い。"], opts:OPT_KIMARU, ans:2,
+    exp:["わからないものは「りんごの値段」と「みかんの値段」の2つ。式が2つあれば決まる。","ア：2a＋3b＝540 の1つの式だけでは、(a, b)＝(144, 84)、(150, 80)、(255, 10) など何通りもある。","イ：a＝b＋60 だけでは決まらない。","両方：2(b＋60)＋3b＝540 → b＝84、a＝144 に決まる。","よって C。計算して値を出す必要はなく、「式がいくつあるか」で判断すると速い。"] }
+  ]},
+{ id:"ratio2", code:"推38", group:"推論", cat:"割合", stem:"ある町の住民のうち40％が20代以下で、20代以下の住民のうち25％が学生である。",
+  conds:[],
+  subs:[
+  { fmt:"テストセンター", ask:ASK9,
+    claims:["ア　学生ではない20代以下の住民は、町全体の30％である。","イ　町全体に占める学生の割合は10％である。"], opts:OPT9, ans:1,
+    exp:["ア：0.4×(1－0.25)＝0.3 → 30％。正しい。","イ：20代以下の学生は 0.4×0.25＝10％だが、30代以上に学生がいるかどうかは書かれていない。町全体の学生が10％とは言い切れない。どちらともいえない。","よって B。書かれていないことは「どちらともいえない」。"] }
+  ]},
+{ id:"ratio3", code:"推39", group:"推論", cat:"割合", stem:"P社とQ社の社員数の比は 3：2 である。女性社員の割合は、P社が40％、Q社が55％である。",
+  conds:[],
+  subs:[
+  { fmt:"テストセンター", ask:ASK9,
+    claims:["ア　2社を合わせた社員のうち、女性の割合は46％である。","イ　女性社員の人数は、Q社よりP社のほうが多い。"], opts:OPT9, ans:0,
+    exp:["全体を5とすると、P社3、Q社2。女性はP社 3×0.4＝1.2、Q社 2×0.55＝1.1。","ア：(1.2＋1.1)÷5＝0.46 → 46％。正しい。","イ：1.2＞1.1 なのでP社のほうが多い。正しい。","よって A。割合だけを見て「Q社のほうが多い」としないこと。"] }
+  ]},
+{ id:"prop2", code:"推40", group:"推論", cat:"命題", stem:"あるクラスの生徒について、次のことがわかっている。",
+  conds:["Ⅰ　犬を飼っている人は、猫を飼っていない。","Ⅱ　猫を飼っていない人は、鳥を飼っている。"],
+  subs:[
+  { fmt:"テストセンター", ask:"次の推論ア、イ、ウのうち、必ず正しいといえるものはどれか。AからHまでの中から1つ選びなさい。",
+    claims:["ア　犬を飼っている人は、鳥を飼っている。","イ　鳥を飼っていない人は、猫を飼っている。","ウ　鳥を飼っている人は、犬を飼っている。"], opts:OPT3, ans:3,
+    exp:["Ⅰ：犬→猫でない。Ⅱ：猫でない→鳥。","ア：犬→猫でない→鳥 とつながる（三段論法）。正しい。","イ：Ⅱの対偶（鳥でない→猫）。正しい。","ウ：鳥→犬 は「逆」にあたり、必ず正しいとはいえない。","よって D。"] }
+  ]},
+{ id:"conc2", code:"推41", group:"推論", cat:"濃度", stem:"容器Pには濃度8％の食塩水が300g、容器Qには濃度がわからない食塩水が200g入っている。PとQの食塩水をすべて混ぜると、濃度10％の食塩水になった。",
+  conds:[],
+  subs:[
+  { fmt:"テストセンター", ask:ASK9,
+    claims:["ア　Qの食塩水の濃度は13％である。","イ　Qの食塩水に食塩を10g加えると、濃度は18％になる。"], opts:OPT9, ans:2,
+    exp:["混ぜた食塩水500gの食塩は 500×0.1＝50g。Pの食塩は 300×0.08＝24g なので、Qの食塩は 26g。","ア：26÷200＝0.13 → 13％。正しい。","イ：食塩36g、食塩水210g。36÷210≒17.1％。18％にはならない。誤り（食塩を加えると食塩水の重さも増える）。","よって C。"] }
+  ]}
+];
+
+const CALC3 = [
+{ id:"wari4", code:"計45", group:"計算", cat:"割合と比", stem:"P、Q、Rの3つの店の売上の比は、P：Q＝3：4、Q：R＝6：5 である。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"Rの売上が300万円のとき、Pの売上はいくらか。", opts:["180万円","200万円","225万円","240万円","250万円","270万円","288万円","300万円","360万円",J10], ans:5,
+    exp:["Qをそろえる。P：Q＝3：4＝9：12、Q：R＝6：5＝12：10。よって P：Q：R＝9：12：10。","R＝10 が300万円なので、1あたり30万円。P＝9×30＝270万円。"] }
+  ]},
+{ id:"wari5", code:"計46", group:"計算", cat:"割合と比", stem:"ある遊園地で入場料を20％値上げしたところ、入場者数は10％減った。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"値上げ前と比べて、入場料の売上はどう変化したか。", opts:["10％減った","8％減った","2％減った","変わらなかった","2％増えた","8％増えた","10％増えた","12％増えた","30％増えた",J10], ans:5,
+    exp:["売上＝入場料×入場者数。値上げ前を1×1＝1とする。","値上げ後は 1.2×0.9＝1.08。","1.08－1＝0.08 → 8％増えた。20－10＝10％増 としないこと。"] }
+  ]},
+{ id:"wari6", code:"計47", group:"計算", cat:"割合と比", stem:"薬品PとQを 1：3 の割合で混ぜた混合液Xと、2：3 の割合で混ぜた混合液Yがある。XとYを同じ重さずつ混ぜて、混合液Zを作った。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"混合液Zに含まれる薬品Pの重さの割合はいくらか。", opts:["1/5","1/4","3/10","13/40","1/3","7/20","3/8","2/5","13/20",J10], ans:3,
+    exp:["Xに含まれるPの割合は 1/(1＋3)＝1/4、Yは 2/(2＋3)＝2/5。","同じ重さずつ混ぜるので、Zの割合は2つの平均：(1/4＋2/5)÷2＝(5/20＋8/20)÷2＝13/40。","3：6（＝1：2）として 1/3 としないこと。混ぜる前の全体の量がそろっているかを確認する。"] }
+  ]},
+{ id:"ryo4", code:"計48", group:"計算", cat:"料金の割引", stem:"あるホテルの宿泊料金は1人1泊12,000円である。団体には割引があり、10人を超えた分は1人あたり1割引、20人を超えた分は1人あたり2割引になる。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"25人の団体が2泊するときの宿泊料金の総額はいくらか。", opts:["276,000円","480,000円","516,000円","540,000円","552,000円","576,000円","600,000円","612,000円","624,000円",J10], ans:4,
+    exp:["1泊分を内訳に分ける：定価の10人 12,000×10＝120,000円、1割引の10人 10,800×10＝108,000円、2割引の5人 9,600×5＝48,000円。","1泊の合計 276,000円。2泊なので ×2＝552,000円。"] }
+  ]},
+{ id:"ryo5", code:"計49", group:"計算", cat:"料金の割引", stem:"ある駐車場の料金は、最初の1時間が400円で、それ以降は30分ごとに150円かかる（30分に満たない場合も30分として計算する）。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"4時間20分駐車したときの料金はいくらか。", opts:["1,000円","1,150円","1,300円","1,350円","1,400円","1,450円","1,550円","1,600円","1,750円",J10], ans:5,
+    exp:["最初の1時間を除くと、残りは3時間20分＝200分。","30分ごとなので 200÷30＝6.66… → 7回分（端数も1回と数える）。150×7＝1,050円。","400＋1,050＝1,450円。"] }
+  ]},
+{ id:"ryo6", code:"計50", group:"計算", cat:"料金の割引", stem:"ある美術館の入館料は1人1,500円である。30人以上の団体は、全員が2割引の料金になる。30人に満たない場合でも、30人分の団体料金を払えば入館できる。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"何人以上で行くと、30人分の団体料金を払ったほうが安くなるか。", opts:["20人以上","21人以上","22人以上","23人以上","24人以上","25人以上","26人以上","27人以上","28人以上",J10], ans:5,
+    exp:["30人分の団体料金は 1,500×0.8×30＝36,000円。","人数をn人とすると、普通に払うと 1,500n 円。1,500n＞36,000 → n＞24。","24人ちょうどなら同額なので、安くなるのは25人以上。"] }
+  ]},
+{ id:"son10", code:"計51", group:"計算", cat:"損益", stem:"仕入れ値600円の商品に、仕入れ値の3割増しの定価をつけた。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"この商品を定価の1割引で売ったときの利益はいくらか。", opts:["60円","78円","90円","102円","108円","120円","162円","180円","702円",J10], ans:3,
+    exp:["定価＝600×1.3＝780円。1割引の売価＝780×0.9＝702円。","利益＝702－600＝102円。3割－1割＝2割（120円）としないこと。"] }
+  ]},
+{ id:"son11", code:"計52", group:"計算", cat:"損益", stem:"ある商品を定価の2割引で売ると120円の利益があり、定価の3割引で売ると30円の損失になる。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"この商品の定価はいくらか。", opts:["900円","1,000円","1,050円","1,200円","1,350円","1,500円","1,600円","1,800円","2,000円",J10], ans:5,
+    exp:["2割引と3割引の差は「定価の1割」。利益の差は 120－(－30)＝150円。","定価の1割が150円なので、定価＝150÷0.1＝1,500円。","（確認：仕入れ値＝1,200－120＝1,080円。3割引は1,050円で30円の損失）"] }
+  ]},
+{ id:"shu4", code:"計53", group:"計算", cat:"集合", stem:"ある会社の社員に、スマートフォンのアプリAとアプリBを使っているかを調査した。アプリAを使っている人は60％、アプリBを使っている人は45％、どちらも使っていない人は15％だった。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"アプリAとアプリBの両方を使っている人は、社員全体の何％か。", opts:["5％","10％","15％","20％","25％","30％","40％","45％","60％",J10], ans:3,
+    exp:["人数がなくても、全体を100％としてカルノー表に割合を書けばよい。","少なくとも一方を使う人は 100－15＝85％。","両方使う人＝60＋45－85＝20％。"] }
+  ]},
+{ id:"shu5", code:"計54", group:"計算", cat:"集合", stem:"1から300までの整数がある。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"6の倍数でも8の倍数でもない数はいくつあるか。", opts:["163個","200個","213個","225個","237個","250個","262個","263個","275個",J10], ans:3,
+    exp:["6の倍数：300÷6＝50個。8の倍数：300÷8＝37個（余り4）。","両方の倍数は、6と8の最小公倍数24の倍数：300÷24＝12個（余り12）。6×8＝48 としないこと。","少なくとも一方の倍数＝50＋37－12＝75個。どちらでもない数＝300－75＝225個。"] }
+  ]},
+{ id:"shu6", code:"計55", group:"計算", cat:"集合", stem:"ある高校の男子120人、女子80人に通学方法を調査した。自転車を使う生徒は男子70人・女子30人、電車を使う生徒は男子50人・女子45人だった。また、自転車と電車の両方を使う男子は15人、どちらも使わない女子は10人だった。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"電車だけを使う（自転車は使わない）生徒は、男女合わせて何人か。", opts:["35人","40人","55人","60人","65人","70人","75人","80人","95人",J10], ans:6,
+    exp:["男子と女子でカルノー表を2つ作る。","男子：電車を使う50人のうち両方は15人 → 電車だけ 35人。","女子：どちらも使わない10人 → 少なくとも一方は70人。両方＝30＋45－70＝5人 → 電車だけ 45－5＝40人。","35＋40＝75人。"] }
+  ]},
+{ id:"sei4", code:"計56", group:"計算", cat:"代金の精算", stem:"A、B、C、Dの4人で旅行に行き、宿泊費48,000円はAが、交通費20,000円はBが、食事代12,000円はCが支払った。Dは何も支払っていない。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"4人が同じ金額を負担するために、CとDがAにお金を支払うとき、DがAに支払う金額はいくらか。", opts:["8,000円","12,000円","15,000円","16,000円","18,000円","20,000円","24,000円","28,000円","32,000円",J10], ans:5,
+    exp:["総額 80,000円、1人あたり20,000円。","精算額＝支払額－負担額。A：＋28,000円、B：0円、C：－8,000円、D：－20,000円。","DはAに20,000円（CはAに8,000円）支払う。Bは精算の必要がない。"] }
+  ]},
+{ id:"sei5", code:"計57", group:"計算", cat:"代金の精算", stem:"X、Y、Zの3人で勉強会を開いた。参考書代9,000円はXが支払い、文具代はYが支払った（金額はわからない）。Zは何も支払っていない。3人が同じ金額を負担するように精算したところ、ZはXに4,000円を支払った。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"ZはYにいくら支払ったか。", opts:["500円","1,000円","1,500円","2,000円","2,500円","3,000円","4,000円","5,000円","6,000円",J10], ans:1,
+    exp:["Xの精算額（受け取る額）は4,000円なので、Xの負担額＝支払額－精算額＝9,000－4,000＝5,000円。3人とも同額なので1人5,000円。","総額は 5,000×3＝15,000円 → Yの文具代＝15,000－9,000＝6,000円。","Yの精算額＝6,000－5,000＝1,000円 → ZはYに1,000円支払う。（文具代をxとおいて方程式を立ててもよい）"] }
+  ]},
+{ id:"sei6", code:"計58", group:"計算", cat:"代金の精算", stem:"PはQに2,000円、QはRに3,000円の借金がある。ある日、3人で食事をして、代金9,000円をRが全額支払った。食事代は3人で同じ金額を負担し、借金もあわせて精算する。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"PとQがそれぞれRにお金を支払ってすべてを精算するとき、PがRに支払う金額はいくらか。", opts:["1,000円","2,000円","3,000円","4,000円","5,000円","6,000円","7,000円","8,000円","9,000円",J10], ans:4,
+    exp:["食事代は1人3,000円。PとQはRに3,000円ずつ払う必要がある。","借金も含めて、それぞれの「払う・受け取る」を足す。P：Qに2,000円＋Rに3,000円＝5,000円払う。Q：Pから2,000円受け取り、Rに 3,000＋3,000＝6,000円払う → 差し引き4,000円払う。R：9,000円受け取る。","PがQに払う2,000円をQ経由でRに回すと考えれば、PはRに5,000円、QはRに4,000円払えばよい。"] }
+  ]},
+{ id:"jun13", code:"計59", group:"計算", cat:"順列・組合せ", stem:"A、B、C、D、Eの5人が円形のテーブルに座る。回転して同じ並びになるものは同じ座り方とみなす。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) 座り方は全部で何通りあるか。", opts:["12通り","20通り","24通り","30通り","48通り","60通り","96通り","120通り","720通り",J10], ans:2,
+    exp:["円形に並べる場合は、1人（例えばA）の席を固定して、残りの人の並べ方を考える（円順列）。","残り4人の並べ方：4×3×2×1＝24通り。5人を一列に並べる 120通り としないこと。"] },
+  { fmt:"テストセンター", ask:"(2) AとBが隣り合う座り方は何通りあるか。", opts:["6通り","8通り","12通り","16通り","18通り","24通り","36通り","48通り","72通り",J10], ans:2,
+    exp:["AとBをひとかたまりにすると、4つを円形に並べることになる：(4－1)！＝3×2×1＝6通り。","かたまりの中のAとBの並びが2通りあるので、6×2＝12通り。"] }
+  ]},
+{ id:"jun14", code:"計60", group:"計算", cat:"順列・組合せ", stem:"りんご、なし、かきがそれぞれ10個ずつある。この中から5個を選ぶ。同じ種類の果物は区別しない。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) 選ばない種類があってもよいとき、選び方は何通りあるか。", opts:["6通り","10通り","15通り","18通り","21通り","27通り","35通り","125通り","243通り",J10], ans:4,
+    exp:["5個の果物（○）を、2本の仕切り（｜）で3種類に分けると考える。例：○○｜○｜○○ ＝ りんご2・なし1・かき2。","○5個と｜2本の計7か所から、｜の位置2か所を選ぶ：7C2＝21通り。","1個ずつ選ぶたびに3通りとして 3×3×3×3×3＝243 としないこと（同じ種類は区別しない）。"] },
+  { fmt:"テストセンター", ask:"(2) どの種類も少なくとも1個は選ぶとき、選び方は何通りあるか。", opts:["3通り","4通り","5通り","6通り","8通り","10通り","12通り","15通り","21通り",J10], ans:3,
+    exp:["先に3種類を1個ずつ選んでおき、残り2個の選び方を考える。","○2個と｜2本の計4か所から、｜の位置2か所を選ぶ：4C2＝6通り。"] }
+  ]},
+{ id:"kaku12", code:"計61", group:"計算", cat:"確率", stem:"ある人が2問のクイズに挑戦する。第1問に正解する確率は0.7、第2問に正解する確率は0.6である。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) 少なくとも1問に正解する確率はいくらか（必要なときは、最後に小数点以下第3位を四捨五入すること）。", opts:["0.12","0.42","0.46","0.58","0.65","0.70","0.82","0.88","0.94",J10], ans:7,
+    exp:["余事象は「2問とも不正解」：(1－0.7)×(1－0.6)＝0.3×0.4＝0.12。","1－0.12＝0.88。"] },
+  { fmt:"テストセンター", ask:"(2) 1問だけに正解する確率はいくらか（必要なときは、最後に小数点以下第3位を四捨五入すること）。", opts:["0.12","0.18","0.28","0.42","0.46","0.50","0.54","0.58","0.88",J10], ans:4,
+    exp:["第1問だけ正解：0.7×0.4＝0.28。第2問だけ正解：0.3×0.6＝0.18。","同時に起こらないので和：0.28＋0.18＝0.46。"] }
+  ]},
+{ id:"kaku13", code:"計62", group:"計算", cat:"確率", stem:"7本のうち3本が当たりのくじがある。A、Bの順に1本ずつ引く。引いたくじはもとに戻さない。",
+  conds:[], subs:[
+  { fmt:"テストセンター", ask:"(1) A、Bの2人とも当たりを引く確率はいくらか。", opts:["1/21","1/14","2/21","1/7","9/49","4/21","2/7","3/7","4/7",J10], ans:3,
+    exp:["Aが当たる確率 3/7。残り6本中2本が当たりなので、Bが当たる確率 2/6。","3/7×2/6＝6/42＝1/7。戻す場合の 3/7×3/7＝9/49 としないこと。"] },
+  { fmt:"テストセンター", ask:"(2) Bだけが当たりを引く確率はいくらか。", opts:["1/7","4/21","12/49","2/7","1/3","3/7","10/21","4/7","5/7",J10], ans:3,
+    exp:["Aがはずれ（4/7）かつBが当たり（残り6本中3本 → 3/6）。","4/7×3/6＝12/42＝2/7。"] }
+  ]}
+];
+
+const DATA3 = [
+{ id:"order4", code:"推42", group:"推論", cat:"順序", stem:"P、Q、R、S、Tの5人が同じテストを受けた。得点について、次のことがわかっている。",
+  conds:["Ⅰ）PはRより得点が高い。","Ⅱ）Qの得点は、PとSの得点の平均に等しい。","Ⅲ）Tの得点は2番目に高い。","Ⅳ）5人の中に同点の人はいない。"],
+  subs:[
+  { fmt:"テストセンター", ask:"(1) Ⅰ）からⅣ）までの情報から判断して、得点の高い順に並べたとき、Pの順位として考えられるものをすべてあげているのはどれか。AからHまでの中から1つ選びなさい。",
+    claims:[], opts:["1位だけ","3位だけ","4位だけ","1位か3位","1位か4位","3位か4位","1位か3位か4位","AからGのいずれでもない"], ans:4,
+    exp:["Ⅱ）より、Qの得点はPとSのちょうど真ん中なので、QはPとSの間の順位になる（P＞Q＞S か S＞Q＞P）。","Tが2位なので、残りの1・3・4・5位に並べる。P＞R も満たすのは PTQRS / PTQSR / PTRQS / STQPR の4通り。","Pの順位は1位か4位。よって E。「平均」と出てきたら、間の順位になると考える。"] },
+  { fmt:"テストセンター", ask:"(2) Ⅰ）からⅣ）までの情報のほかに、次のカ、キ、クのうち少なくともどの情報が加われば、5人の順位がすべてわかるか。AからHまでの中から1つ選びなさい。",
+    claims:["カ　Pは1位だった。","キ　Qは3位だった。","ク　Sは5位だった。"],
+    opts:["カだけ","キだけ","クだけ","カとキの両方","カとクの両方","キとクの両方","カとキとクのすべて","カ、キ、クのすべてが加わってもわからない"], ans:5,
+    exp:["(1)の4通り（PTQRS / PTQSR / PTRQS / STQPR）を使う。","カ：PTQRS・PTQSR・PTRQS の3通り。キ：PTQRS・PTQSR・STQPR の3通り。ク：PTQRS・PTRQS の2通り。1つずつでは決まらない。","カとキ：2通り。カとク：2通り。キとク：PTQRS に決まる。","よって F。組問題では、(1)で書き出した並びをそのまま使い回す。"] }
+  ]},
+{ id:"all1", code:"推43", group:"推論", cat:"すべて選ぶ", stem:"あるサッカーチームがリーグ戦で5試合を行った。勝ちは3点、引き分けは1点、負けは0点の勝ち点が入る。5試合を終えて、このチームの勝ち点の合計は9点だった。",
+  conds:[],
+  subs:[
+  { fmt:"テストセンター", ask:"このチームの引き分けの試合数として考えられるものはどれか。当てはまるものをすべて選びなさい。", multi:true,
+    opts:["0試合","1試合","2試合","3試合","4試合","5試合"], ans:[0,3],
+    exp:["勝ちをW試合、引き分けをD試合とすると、3W＋D＝9、W＋D≦5。","W＝3なら D＝0（負け2）。W＝2なら D＝3（負け0）。W＝1なら D＝6 で5試合を超える。W＝0なら D＝9 で不可。","引き分けは0試合か3試合。答えは A と D。テストセンターのこの形式は、選択肢がチェックボックスになっていて複数選べる。"] }
+  ]},
+{ id:"all2", code:"推44", group:"推論", cat:"すべて選ぶ", stem:"1から9までの数字が1つずつ書かれた9枚のカードから、3枚を選んだ。選んだ3枚の数字の和は15で、3つの数字の積は偶数だった。",
+  conds:[],
+  subs:[
+  { fmt:"テストセンター", ask:"選んだ3枚のうち、最も大きい数字として考えられるものはどれか。当てはまるものをすべて選びなさい。", multi:true,
+    opts:["4","5","6","7","8","9"], ans:[2,3,4,5],
+    exp:["積が偶数＝少なくとも1枚は偶数。和が15になる3枚の組を書き出す。","(1,6,8)(2,4,9)(2,5,8)(2,6,7)(3,4,8)(4,5,6)。奇数だけの (1,5,9)(3,5,7) などは積が奇数なので除く。","最も大きい数字は 6・7・8・9 のいずれか。答えは C、D、E、F。","最大が5以下だと、和は最大でも 3＋4＋5＝12 で15に届かない。"] }
+  ]}
+];
+
+// 推論の問題番号（固定コード）。問題を追加しても変えない
+const CODES = {order1:"推01",info1:"推02",info2:"推03",info3:"推04",info4:"推05",breakdown1:"推06",
+  say1:"推07",say2:"推08",say3:"推09",say4:"推10",say5:"推11",avg1:"推12",avg2:"推13",density1:"推14",
+  position1:"推15",match1:"推16",int1:"推17",int2:"推18",ratio1:"推19",prop1:"推20",conc1:"推21"};
+DATA.forEach(d=>{ d.group="推論"; d.code=CODES[d.id]; });
+const ALL = DATA.concat(DATA2, DATA3, CALC, CALC2, CALC3);
+const GROUPS = ["推論","計算"];
+// テストセンター形式に統一（数値入力だった問題を10択に変換）
+const TC = {
+  avg1:{subs:{0:{opts:["60点","62点","65点","68点","70点","72点","75点","78点","80点",J10],ans:4}}},
+  int1:{subs:{0:{opts:["3","5","6","7","8","9","10","11","12",J10],ans:5}}},
+  int2:{subs:{0:{opts:["1","2","3","4","5","6","7","8","9",J10],ans:1}}},
+  wari2:{subs:{0:{opts:["20％","25％","30％","35％","37.5％","40％","45％","50％","75％",J10],ans:5}}},
+  wari3:{subs:{0:{opts:["8人","18人","22人","27人","30人","36人","40人","45人","50人",J10],ans:6}}},
+  ryo1:{subs:{1:{opts:["21人","22人","24人","25人","26人","27人","28人","30人","31人",J10],ans:4}}},
+  ryo3:{subs:{0:{opts:["80個","85個","90個","95個","100個","105個","110個","112個","120個",J10],ans:4}}},
+  son3:{subs:{0:{opts:["5,000円","6,200円","8,000円","9,000円","9,800円","10,400円","12,000円","15,000円","20,800円",J10],ans:4}}},
+  shu1:{subs:{0:{opts:["5人","10人","12人","15人","17人","20人","25人","27人","42人",J10],ans:3}}},
+  shu2:{subs:{1:{opts:["10人","13人","15人","17人","18人","20人","22人","23人","25人",J10],ans:4}}},
+  sei3:{subs:{0:{opts:["3,000円","4,000円","5,000円","6,000円","7,500円","9,000円","10,000円","12,000円","15,000円",J10],ans:3}}},
+  jun1:{subs:{0:{opts:["10通り","21通り","30通り","35通り","42通り","70通り","105通り","210通り","343通り",J10],ans:3}}},
+  jun2:{subs:{1:{opts:["12通り","18通り","20通り","24通り","27通り","30通り","32通り","36通り","48通り",J10],ans:5}}},
+  jun4:{subs:{0:{opts:["16通り","28通り","35通り","56通り","70通り","140通り","280通り","1,680通り","40,320通り",J10],ans:4}}},
+  jun9:{stem:"A、A、A、B、B、Cの6枚の文字カードを、横一列に並べる。",subs:{0:{ask:"並べ方は何通りあるか。",opts:["6通り","20通り","30通り","36通り","60通り","90通り","120通り","360通り","720通り",J10],ans:4}}},
+  jun10:{stem:"1円玉が3枚、10円玉が2枚、50円玉が1枚ある。",subs:{0:{ask:"これらの一部または全部を使って、ちょうど支払える金額は何通りあるか。",opts:["6通り","11通り","12通り","17通り","18通り","22通り","23通り","24通り","36通り",J10],ans:6}}},
+  kaku8:{stem:"赤玉4個と白玉3個が入った袋から、同時に3個の玉を取り出す。",subs:{0:{ask:"3個とも同じ色である確率はいくらか。",opts:["1/35","4/35","1/7","6/35","1/5","2/7","12/35","3/7","5/7",J10],ans:2}}},
+  kaku9:{stem:"100円玉が2枚、50円玉が2枚ある。この4枚の硬貨を同時に投げ、表が出た硬貨の金額を足す。",subs:{0:{ask:"金額の合計が150円になる確率はいくらか。",opts:["1/16","1/8","3/16","1/4","5/16","3/8","7/16","1/2","5/8",J10],ans:3}}},
+  kaku11:{stem:"9本のうち3本が当たりのくじがある。4人が順に1本ずつ引き、引いたくじはもとに戻さない。",subs:{0:{ask:"4人とも当たりを引かない確率はいくらか。",opts:["1/126","1/21","5/63","5/42","1/6","16/81","5/21","2/7","37/42",J10],ans:3}}},
+  son7:{stem:"ある品物に、仕入れ値の25％増しの定価をつけた。セール期間中は割引価格で売ったところ、仕入れ値の5％の利益が得られた。",subs:{0:{ask:"セール期間中は、定価の何％引きで売ったことになるか（必要なときは、最後に小数点以下第1位を四捨五入すること）。",opts:["5％","10％","12％","15％","16％","20％","21％","25％","30％",J10],ans:4}}},
+  son9:{subs:{0:{opts:["13,500円","15,000円","16,500円","18,000円","21,000円","25,500円","30,000円","63,000円","76,500円",J10],ans:2}}}
+};
+ALL.forEach(d=>{
+  const p=TC[d.id]; if(!p) return;
+  if(p.stem) d.stem=p.stem;
+  Object.entries(p.subs).forEach(([i,o])=>{
+    const s=d.subs[i]; delete s.num; delete s.frac; delete s.unit;
+    s.fmt="テストセンター"; s.opts=o.opts; s.ans=o.ans; if(o.ask) s.ask=o.ask;
+  });
+});
+
+
+// 復習用の参考箇所（問題はすべて自作。似た型の問題・解説がある場所）
+const B = "『これが本当のSPI3だ！』";
+const S4 = "sspi 段階4", S5 = "sspi 段階5", S6 = "sspi 段階6";
+const KP = "sspi「SPI 非言語 計算問題 攻略のポイント」";
+const SR = "sspi「SPI非言語 推論問題 攻略のポイント」";
+const OI = "YouTube おいなりさん「確実に正解したい推論の問題」";
+const REF = {
+  order1:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：順位」（307_7）", OI+" 推論（順位・順序）"],
+  info1:[B+" 問題種1「推論」（p.44〜95）", OI+" 推論（順位・順序）", "高校生のためのSPI対策 #25 推論（順位・順序）"],
+  info2:[B+" 問題種1「推論」（p.44〜95）", OI+" 推論（順位・順序）"],
+  info3:[B+" 問題種1「推論」（p.44〜95）", OI+" 推論（順位・順序）"],
+  info4:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：内訳」（307_5）"],
+  breakdown1:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：内訳」（307_5）", OI+" 推論（内訳）"],
+  say1:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：正誤」（307_3）", "高校生のためのSPI対策 #23「〜が正しければ…は必ず正しい」"],
+  say2:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：正誤」（307_3）", "高校生のためのSPI対策 #23"],
+  say3:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：正誤」（307_3）"],
+  say4:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：正誤」（307_3）"],
+  say5:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：正誤」（307_3）"],
+  avg1:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：平均」（307_6）", OI+" 推論（平均）"],
+  avg2:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：平均」（307_6）", OI+" 推論（平均）"],
+  density1:[B+" 問題種1「推論」（p.44〜95）", S4+"「7. 濃度、人口密度」（305_7）", OI+" 推論（人口密度）", "高校生のためのSPI対策 #24"],
+  position1:[B+" 問題種1「推論」（p.44〜95）", OI+" 推論（位置関係）"],
+  match1:[B+" 問題種1「推論」（p.44〜95）", OI+" 推論（対戦）", "高校生のためのSPI対策 #27 対戦表"],
+  int1:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：整数の推理（値を求める）」（307_8）"],
+  int2:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：整数の推理（値を求める）」（307_8）"],
+  ratio1:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：割合と比」（307_1）", KP+"「割合のロジック」"],
+  prop1:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：正誤」（307_3）", "高校生のためのSPI対策 #29 命題・対偶"],
+  conc1:[B+" 問題種1「推論」（p.44〜95）", S4+"「7. 濃度、人口密度」パターン2（305_7）"],
+  wari1:[B+" 問題種10「割合・比」（p.234〜245）", S4+"「6. 割合と比」（305_6）", KP+"「割合のロジック」"],
+  wari2:[B+" 問題種10「割合・比」（p.234〜245）", S4+"「6. 割合と比」パターン2（305_6）"],
+  wari3:[B+" 問題種10「割合・比」（p.234〜245）", KP+"「割合のロジック」（全体を求めるパターン）"],
+  ryo1:[B+" 問題種6「料金の割引」（p.182〜191）", S4+"「4. 料金の割引」パターン1〜3（305_4）", KP+"「単位あたりの大きさのロジック」"],
+  ryo2:[B+" 問題種6「料金の割引」（p.182〜191）", S5+"「4. 料金の割引」パターン3 回数券（306_4）"],
+  ryo3:[B+" 問題種6「料金の割引」（p.182〜191）", S4+"「4. 料金の割引」（305_4）"],
+  son1:[B+" 問題種7「損益算」必要な数学の知識（p.193）", S4+"「8. 損益」（305_8）", KP+"「損益のロジック」"],
+  son2:[B+" 問題種7「損益算」必要な数学の知識（p.193）", S5+"「7. 損益」パターン1（306_7）"],
+  son3:[B+" 問題種7 ③途中で割引した商品の利益合計（p.198〜199）", S4+"「8. 損益」パターン2（305_8）"],
+  son4:[B+" 問題種7 ①割引販売での利益から定価での利益（p.194〜195）・②割引率を変えたときの利益差（p.196〜197）", S5+"「7. 損益」パターン3（306_7）"],
+  son5:[B+" 問題種7 ③途中で割引した商品の利益合計から仕入れ値（p.198〜199）", S5+"「7. 損益」パターン2（306_7）"],
+  son6:[B+" 問題種7 ④まとめ買い割引から売れた個数（p.200〜201）"],
+  son7:[B+" 問題種7 ⑤金額不明のまま割引率を考える（p.202〜203）", S5+"「7. 損益」パターン4（306_7）"],
+  son8:[B+" 問題種7 ⑤金額不明のまま割引率を考える（p.202〜203）", S5+"「7. 損益」パターン4（306_7）"],
+  son9:[B+" 問題種7 ③途中で割引した商品（p.198〜199）", S4+"「8. 損益」パターン2（305_8）"],
+  shu1:[B+" 問題種3「集合」（p.126〜139）", S4+"「1. 集合」パターン1（305_1）", KP+"「集合のロジック（カルノー表）」"],
+  shu2:[B+" 問題種3「集合」（p.126〜139）", S4+"「1. 集合」パターン1（305_1）"],
+  shu3:[B+" 問題種3「集合」（p.126〜139）", S5+"「1. 集合」パターン2 3つの集合（306_1）"],
+  sei1:[B+" 問題種11「代金の精算」（p.246〜255）", S4+"「2. 代金の精算」パターン1（305_2）", KP+"「精算のロジック」"],
+  sei2:[B+" 問題種11「代金の精算」（p.246〜255）", S5+"「2. 代金の精算」パターン1〜3 貸し借り（306_2）"],
+  sei3:[B+" 問題種11「代金の精算」（p.246〜255）", S4+"「2. 代金の精算」パターン2 負担額が違う（305_2）"],
+  jun1:[B+" 問題種4 ③組み合わせと積の法則（p.146〜147）・④余事象（p.148〜149）", S4+"「11. 順列・組合せ」パターン3（305_11）"],
+  jun2:[B+" 問題種4 ①積の法則（p.142〜143）・②積と和の法則（p.144〜145）", S4+"「11. 順列・組合せ」パターン1（305_11）"],
+  jun3:[B+" 問題種4 ⑤順列（p.150〜153）"],
+  jun4:[B+" 問題種4 ③組み合わせ（p.146〜147）", S4+"「11. 順列・組合せ」パターン2（305_11）"],
+  jun5:[B+" 問題種4 ①積の法則（p.142〜143）・②積と和の法則（p.144〜145）"],
+  jun6:[B+" 問題種4 ③組み合わせと積の法則（p.146〜147）・④余事象（p.148〜149）", S4+"「11. 順列・組合せ」パターン3（305_11）"],
+  jun7:[B+" 問題種4 ⑤順列（p.150〜153）・④余事象（p.148〜149）"],
+  jun8:[B+" 算数のおさらい「順列・組み合わせ」順列と組み合わせの違い（p.160〜163）"],
+  jun9:[B+" 問題種4 ⑦同じものを含む順列（p.156〜157）"],
+  jun10:[B+" 問題種4 ⑥最後に当てはまらない場合を引く（p.154〜155）"],
+  jun11:[B+" 問題種4 ③組み合わせと積の法則（p.146〜147）", S4+"「11. 順列・組合せ」パターン2（305_11）"],
+  jun12:[B+" 算数のおさらい「積の法則」「和の法則」（p.158〜159）"],
+  kaku1:[B+" 算数のおさらい「確率」（p.180）", S4+"「12. 確率」（305_12）"],
+  kaku2:[B+" 問題種5 ⑤求める場合の数÷すべての場合の数（p.176〜177）・③余事象（p.172〜173）", S4+"「12. 確率」パターン3（305_12）"],
+  kaku3:[B+" 問題種5 ①積の法則（p.166〜167）・②積と和の法則（p.168〜169）", S5+"「10. 確率」パターン3（306_10）"],
+  kaku4:[B+" 問題種5 ③余事象（p.172〜173）・算数のおさらい（p.181）", S4+"「12. 確率」パターン3（305_12）"],
+  kaku5:[B+" 問題種5 ①積の法則（p.166〜167）・②積と和の法則 パターン1（p.168〜169）"],
+  kaku6:[B+" 問題種5 ②積と和の法則 パターン2（p.170〜171）・③余事象（p.172〜173）"],
+  kaku7:[B+" 問題種5 ④確率が小数で提示される問題（p.174〜175）", S5+"「10. 確率」パターン2（306_10）"],
+  kaku8:[B+" 問題種5 ⑤求める場合の数÷すべての場合の数 パターン1（p.176〜177）"],
+  kaku9:[B+" 問題種5 ⑤求める場合の数÷すべての場合の数 パターン2（p.178〜179）"],
+  kaku10:[B+" 算数のおさらい「確率」（p.180〜181）"],
+  kaku11:[B+" 問題種5 ⑤求める場合の数÷すべての場合の数 パターン1（p.176〜177）", S5+"「10. 確率」パターン3（306_10）"],
+  order2:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：順位」（307_7）", OI+" 推論（順位・順序）"],
+  order3:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：順位」（307_7）", "高校生のためのSPI対策 #25 推論（順位・順序）"],
+  info5:[B+" 問題種1「推論」（p.44〜95）", OI+" 推論（順位・順序）"],
+  info6:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：順位」（307_7）", OI+" 推論（順位・順序）"],
+  breakdown2:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：内訳」（307_5）", "高校生のためのSPI対策 #26 推論（内訳）"],
+  breakdown3:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：最大値・最小値」（307_2・307_4）"],
+  say6:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：正誤」（307_3）", "高校生のためのSPI対策 #23"],
+  say7:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：正誤」（307_3）"],
+  avg3:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：平均」（307_6）", OI+" 推論（平均）"],
+  avg4:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：平均」（307_6）", S6+"「推論：最大値・最小値」（307_2・307_4）"],
+  density2:[B+" 問題種1「推論」（p.44〜95）", S4+"「7. 濃度、人口密度」（305_7）", "高校生のためのSPI対策 #24 推論（人口密度）"],
+  position2:[B+" 問題種1「推論」（p.44〜95）", OI+" 推論（位置関係）"],
+  position3:[B+" 問題種1「推論」（p.44〜95）", OI+" 推論（位置関係）"],
+  match2:[B+" 問題種1「推論」（p.44〜95）", OI+" 推論（対戦）", "高校生のためのSPI対策 #27 対戦表"],
+  int3:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：整数の推理（値を求める）」（307_8）"],
+  int4:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：整数の推理（答えが決まる）」（307_9）"],
+  ratio2:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：割合と比」（307_1）"],
+  ratio3:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：割合と比」（307_1）", KP+"「割合のロジック」"],
+  prop2:[B+" 問題種1「推論」（p.44〜95）", S6+"「推論：正誤」（307_3）", "高校生のためのSPI対策 #29 命題・対偶"],
+  conc2:[B+" 問題種1「推論」（p.44〜95）", S4+"「7. 濃度、人口密度」パターン2（305_7）"],
+  wari4:[B+" 問題種10「割合・比」（p.234〜245）", S4+"「6. 割合と比」パターン1（305_6）"],
+  wari5:[B+" 問題種10「割合・比」（p.234〜245）", S5+"「6. 割合と比」パターン3（306_6）"],
+  wari6:[B+" 問題種10「割合・比」（p.234〜245）", S5+"「6. 割合と比」パターン2（306_6）"],
+  ryo4:[B+" 問題種6「料金の割引」（p.182〜191）", S4+"「4. 料金の割引」パターン3（305_4）", S5+"「4. 料金の割引」パターン2（306_4）"],
+  ryo5:[B+" 問題種6「料金の割引」（p.182〜191）", KP+"「単位あたりの大きさのロジック」"],
+  ryo6:[B+" 問題種6「料金の割引」（p.182〜191）", S5+"「4. 料金の割引」（306_4）"],
+  son10:[B+" 問題種7「損益算」必要な数学の知識（p.193）", S4+"「8. 損益」（305_8）"],
+  son11:[B+" 問題種7 ②割引率を変えたときの利益差から定価（p.196〜197）", S5+"「7. 損益」パターン3（306_7）"],
+  shu4:[B+" 問題種3「集合」（p.126〜139）", S4+"「1. 集合」パターン3 割合だけの問題（305_1）"],
+  shu5:[B+" 問題種3「集合」（p.126〜139）", S4+"「1. 集合」パターン4 倍数の問題（305_1）"],
+  shu6:[B+" 問題種3「集合」（p.126〜139）", S4+"「1. 集合」パターン2 カルノー表を2つ使う（305_1）"],
+  sei4:[B+" 問題種11「代金の精算」（p.246〜255）", S4+"「2. 代金の精算」（305_2）", KP+"「精算のロジック」"],
+  sei5:[B+" 問題種11「代金の精算」（p.246〜255）", S4+"「2. 代金の精算」パターン1 金額がわからない（305_2）"],
+  sei6:[B+" 問題種11「代金の精算」（p.246〜255）", S5+"「2. 代金の精算」パターン3 貸し借り（306_2）"],
+  jun13:[B+" 問題種4「順列・組み合わせ」（p.140〜163）", S5+"「9. 順列・組合せ」パターン1 円順列（306_9）"],
+  jun14:[B+" 問題種4「順列・組み合わせ」（p.140〜163）", S5+"「9. 順列・組合せ」パターン2 同じものを選ぶ（306_9）"],
+  kaku12:[B+" 問題種5 ④確率が小数で提示される問題（p.174〜175）", S5+"「10. 確率」パターン2（306_10）"],
+  kaku13:[B+" 問題種5 ①積の法則（p.166〜167）・②積と和の法則（p.168〜169）", S5+"「10. 確率」パターン3（306_10）"],
+  order4:[B+" 問題種1「推論」", B+" 問題種1 ①順番を考える問題 パターン2（平均が出てくる順位 p.50〜55）", S6+"「推論：順位」（307_7）"],
+  all1:[B+" 問題種1「推論」", S6+"「推論：内訳」（307_5）"],
+  all2:[B+" 問題種1「推論」", S6+"「推論：整数の推理（値を求める）」（307_8）"]
+};
+
+// 推定される難易度（sspiの段階に当てはめた目安）
+const LEVEL = {
+  order1:4, info1:5, info2:5, info3:5, info4:4, breakdown1:5, say1:5, say2:4, say3:4, say4:5, say5:4,
+  avg1:4, avg2:4, density1:4, position1:4, match1:5, int1:4, int2:4, ratio1:4, prop1:4, conc1:4,
+  wari1:5, wari2:4, wari3:4, ryo1:4, ryo2:4, ryo3:4, son1:4, son2:5, son3:4, shu1:4, shu2:4, shu3:5,
+  sei1:4, sei2:5, sei3:4, jun1:4, jun2:5, jun3:4, jun4:4, kaku1:4, kaku2:4, kaku3:5, kaku4:4,
+  jun5:5, jun6:4, jun7:5, jun8:4, jun9:5, jun10:5, jun11:5, jun12:4,
+  kaku5:5, kaku6:5, kaku7:4, kaku8:5, kaku9:5, kaku10:5, kaku11:5,
+  son4:5, son5:5, son6:5, son7:5, son8:5, son9:4,
+  order2:4, order3:5, info5:5, info6:6, breakdown2:5, breakdown3:6, say6:4, say7:5, avg3:5, avg4:6,
+  density2:5, position2:4, position3:5, match2:5, int3:5, int4:6, ratio2:5, ratio3:5, prop2:4, conc2:5,
+  wari4:4, wari5:5, wari6:5, ryo4:4, ryo5:4, ryo6:5, son10:4, son11:5, shu4:4, shu5:5, shu6:5,
+  sei4:4, sei5:5, sei6:5, jun13:5, jun14:5, kaku12:4, kaku13:4,
+  order4:5, all1:5, all2:5
+};
+const LEVELS = [{v:4,label:"段階4相当（初級）"},{v:5,label:"段階5相当（中級）"},{v:6,label:"段階6相当（上級）"}];
+ALL.forEach(d=>{ d.level=LEVEL[d.id]||4; });
+
+
+// ミスの記録（問題IDごとに、ミスした日付）
+/* 解答の履歴：問題IDごとに古い順。○＝その問題（組問題は全小問）を正解、×＝ミス・わからない。
+   ×はMISSESから自動で入る。○は報告された結果から追記する。 */
+const OKS = {
+};
+const MISSES = {
+  info1: ["11/16","11/16（2回目）","11/23"],
+  sei5:  ["11/23"],
+  jun8:  ["11/23"],
+  jun4:  ["11/23"],
+  ratio1:["11/23"],
+  say6:  ["11/23"],
+  say1:  ["11/16"],
+  say2:  ["11/16"],
+  son3:  ["11/16"],
+  jun1:  ["11/16","11/22"],
+  kaku2: ["11/16","11/25"],
+  kaku1: ["11/25"],
+  kaku7: ["11/25"],
+  kaku13:["11/25"],
+  jun3:  ["11/25"],
+  wari1: ["11/22"],
+  shu3:  ["11/22"],
+  sei2:  ["11/22"]
+};
+
+const state = {};
+let session = [];
+
+function el(tag, attrs={}, ...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(k==="class") e.className=v; else if(k==="text") e.textContent=v; else e.setAttribute(k,v);
+  }
+  kids.flat().forEach(k=>{ if(k!=null) e.append(k); });
+  return e;
+}
+const catsOf = g => [...new Set(ALL.filter(d=>d.group===g).map(d=>d.cat))];
+const subCount = list => list.reduce((n,d)=>n+d.subs.length,0);
+
+
+/* ---------- 『これが本当のSPI3だ！』の形式に合わせる調整 ---------- */
+const OPT3_KANARAZU = ["アだけ","イだけ","ウだけ","アとイの両方","アとウの両方","イとウの両方","アとイとウのすべて","ア、イ、ウのいずれも必ず正しいとはいえない"];
+const OPT3_GOTEN    = ["アだけ","イだけ","ウだけ","アとイの両方","アとウの両方","イとウの両方","アとイとウのすべて","ア、イ、ウのいずれも誤り"];
+const OPT3_HATSUGEN = ["アだけ","イだけ","ウだけ","アとイの両方","アとウの両方","イとウの両方","アとイとウのすべて","正しい推論はない"];
+const OPT_INFO2     = ["アだけ","イだけ","ウだけ","アとイの両方","アとウの両方","イとウの両方","アとイとウのすべて","ア、イ、ウのすべてが加わってもわからない"];
+const INFO_ASK = (base,what)=>base+"の情報のほかに、次のア、イ、ウのうち少なくともどの情報が加われば、"+what+"がすべてわかるか。AからHまでの中から1つ選びなさい。";
+const INFO_FIX = {
+  info1:{ ask:INFO_ASK("Ⅰ）からⅣ）まで","5人の順位"), claims:["ア　Aは1位だった。","イ　Bは4位だった。","ウ　Dは5位だった。"], ans:3,
+    exp:["Eが3位なので、1・2・4・5位に A＞B と C＞D を割り振る。ありうるのは ABECD / ACEBD / ACEDB / CAEBD / CAEDB / CDEAB の6通り。","ア（A1位）だけ：ABECD・ACEBD・ACEDB の3通り。イ（B4位）だけ：ACEBD・CAEBD の2通り。ウ（D5位）だけ：ABECD・ACEBD・CAEBD の3通り。どれも1つだけでは決まらない。","アとイ：ACEBD に決まる。アとウ：ABECD・ACEBD の2通り。イとウ：ACEBD・CAEBD の2通り。","よって「アとイの両方」が必要で、D。ここでの「両方」は、2つそろって初めてわかるという意味。"] },
+  info2:{ ask:INFO_ASK("Ⅰ）からⅣ）まで","5人の順番"), claims:["ア　Pは3番目に背が高い。","イ　SはPより背が高い。","ウ　Qは5番目に背が高い。"], ans:1,
+    exp:["Tが2番目。ありうるのは PTQRS / PTRQS / PTRSQ / RTPQS / RTPSQ / RTSPQ の6通り。","ア：RTPQS・RTPSQ の2通り。ウ：PTRSQ・RTPSQ・RTSPQ の3通り。","イ：S＞P なら R＞S＞P＞Q となり、RTSPQ に決まる。1つで決まるので、これが最も少ない情報。","よって B。"] },
+  info3:{ ask:INFO_ASK("Ⅰ）からⅢ）まで","5人の走順"), claims:["ア　Bは第1走者だった。","イ　Eは第5走者だった。","ウ　Cは第3走者だった。"], ans:2,
+    exp:["「BD」をかたまりにする。ありうるのは ABDCE / ABDEC / ACBDE / ACEBD / AEBDC / AECBD / BDACE / BDAEC / BDEAC の9通り。","ア：BDACE・BDAEC・BDEAC の3通り。イ：ABDCE・ACBDE・BDACE の3通り。","ウ：Cが第3走者なのは AECBD だけ。1つで決まる。","よって C。"] },
+  info4:{ ask:INFO_ASK("Ⅰ）とⅡ）","3つの箱の個数"), claims:["ア　Xには7個以下しか入っていない。","イ　Zには2個入っている。","ウ　Yには4個入っている。"], ans:5,
+    exp:["X＞Y＞Z≧2 で合計12になるのは (X,Y,Z)＝(5,4,3)、(6,4,2)、(7,3,2) の3通り。","ア：3通りとも当てはまるので、何も絞れない（すでにわかっている情報）。","イ：(6,4,2) と (7,3,2)。ウ：(5,4,3) と (6,4,2)。1つずつでは決まらない。","イとウ：(6,4,2) に決まる。よって F。すでにわかっていることを言い換えただけの情報が混ざることもある。"] },
+  info5:{ ask:INFO_ASK("Ⅰ）からⅢ）まで","4チームの順位"), claims:["ア　Zは4位だった。","イ　Zは1位だった。","ウ　Xは2位だった。"], ans:4,
+    exp:["ありうるのは WXYZ / WXZY / WYXZ / WYZX / WZXY / WZYX / ZWXY / ZWYX / ZYWX の9通り。","ア：WXYZ・WYXZ の2通り。イ：ZWXY・ZWYX・ZYWX の3通り。ウ：WXYZ・WXZY の2通り。1つずつでは決まらない。","アとウ：WXYZ に決まる。アとイは同時には成り立たず、イとウを満たす並びもない。","よって E。"] },
+  info6:{ ask:INFO_ASK("Ⅰ）からⅣ）まで","6人の順位"), claims:["ア　Aは1位だった。","イ　Eは5位だった。","ウ　Fは3位だった。"], ans:5,
+    exp:["Cは最後（6位）に決まる。残りを A→B、D→E、FとAが隣、で並べると12通り。","ア：AFBDEC・AFDBEC・AFDEBC の3通り。イ：AFBDEC・AFDBEC・DAFBEC・DFABEC・FABDEC・FADBEC の6通り。ウ：DAFBEC・DAFEBC・DEFABC の3通り。","アとイ：AFBDEC・AFDBEC の2通り。アとウ：該当なし。イとウ：DAFBEC に決まる。","よって F。"] }
+};
+ALL.forEach(d=>{
+  d.conds = d.conds.map(c=>c.replace(/^([ⅠⅡⅢⅣⅤⅥ])　/,"$1）"));
+  if(d.cat==="発言" && !d.stem.includes("信用できる")) d.stem += "以上の発言は、必ずしもすべてが信用できるとはいえない。そこで、種々の場合を想定して推論がなされた。";
+  const fx=INFO_FIX[d.id];
+  if(fx){ const s=d.subs[0]; s.ask=fx.ask; s.claims=fx.claims; s.opts=OPT_INFO2; s.ans=fx.ans; s.exp=fx.exp; }
+  d.subs.forEach(s=>{
+    if(s.opts===OPT3){
+      if(s.ask.includes("必ずしも誤り")) s.opts=OPT3_GOTEN;
+      else if(s.ask.includes("必ず正しい")) s.opts=OPT3_KANARAZU;
+      else s.opts=OPT3_HATSUGEN;
+    }
+  });
+});
+// 推論の参考箇所を、本の該当ページに置き換える
+const CAT_PAGE = {
+  "順序":"①順番を考える問題（p.46〜55）", "情報の追加":"①順番を考える問題 パターン1の続き（p.48〜49）・②内訳 パターン3の続き（p.64〜65）",
+  "内訳":"②内訳を考える問題（p.56〜61）", "対戦":"②内訳を考える問題 パターン3 総あたり戦（p.62〜65）", "発言":"③発言の正誤を判断する問題（p.66〜69）",
+  "平均":"④平均から個々の値を求める問題（p.70〜73）", "人口密度":"⑤人口密度の問題（p.74〜77）", "すべて選ぶ":"⑥当てはまるものをすべて選ぶ問題（p.78〜81）",
+  "整数":"⑧条件を使って数値を算出する問題（p.90〜95、WEB形式）"
+};
+ALL.forEach(d=>{
+  if(d.group!=="推論"||!REF[d.id]) return;
+  let p=CAT_PAGE[d.cat];
+  if(d.id==="int4") p="⑦どちらの条件で答えが決まるかを考える問題（p.82〜89、WEB形式）";
+  if(p) REF[d.id][0]=B+" 問題種1「推論」"+p;
+});
+const SHU_PAGE={shu1:"①2つのうち1つの項目だけに当てはまる人数（p.128〜129）",shu2:"①2つのうち1つの項目だけに当てはまる人数（p.128〜129）",shu3:"②3つのうち1つの項目だけ（p.130〜131）・③2つまたは3つの項目（p.132〜133）",shu4:"①2つのうち1つの項目だけに当てはまる人数（p.128〜129）",shu5:"①（p.128〜129）※倍数の数え方はsspi参照",shu6:"④2つの項目に当てはまらない男女の合計人数（p.134〜）"};
+Object.entries(SHU_PAGE).forEach(([k,v])=>{ if(REF[k]) REF[k][0]=B+" 問題種3「集合」"+v; });
+
+/* ---------- 開始画面 ---------- */
+function buildStart(){
+  const box=document.getElementById("groups");
+  box.innerHTML="";
+  GROUPS.forEach(g=>{
+    const gid="g-"+g;
+    const all=el("input",{type:"checkbox",id:gid,"data-group":g});
+    const fs=el("fieldset",{class:"grp"},
+      el("legend",{}, el("label",{for:gid}, all, el("span",{text:g==="推論"?"推論すべて":"計算すべて（割合・損益・確率など）"}))));
+    const wrap=el("div",{class:"cats"});
+    catsOf(g).forEach((c,i)=>{
+      const id="c-"+g+"-"+i;
+      const n=ALL.filter(d=>d.group===g&&d.cat===c).length;
+      const cb=el("input",{type:"checkbox",id:id,"data-group":g,"data-cat":c,class:"cat-cb"});
+      wrap.append(el("label",{class:"cat",for:id}, cb, el("span",{text:c}), el("small",{text:n+"題"})));
+    });
+    fs.append(wrap);
+    box.append(fs);
+    all.addEventListener("change",()=>{ fs.querySelectorAll(".cat-cb").forEach(cb=>cb.checked=all.checked); refreshCount(); });
+    wrap.addEventListener("change",()=>{ syncGroup(g); refreshCount(); });
+  });
+  const lv=document.getElementById("levels");
+  LEVELS.forEach(L=>{
+    const n=ALL.filter(d=>d.level===L.v).length;
+    const id="lv-"+L.v;
+    const cb=el("input",{type:"checkbox",id:id,class:"lv-cb","data-level":String(L.v)});
+    if(n===0) cb.disabled=true; else cb.checked=true;
+    lv.append(el("label",{for:id,class:"cat"+(n===0?" off":"")}, cb, el("span",{text:L.label}), el("small",{text:n+"題"})));
+    cb.addEventListener("change",refreshCount);
+  });
+  document.getElementById("only-miss").addEventListener("change",refreshCount);
+  document.getElementById("skip-ok").addEventListener("change",refreshCount);
+  document.getElementById("skip-n").addEventListener("change",refreshCount);
+  const mb=document.getElementById("mocks");
+  MOCKS.forEach(m=>{
+    const b=el("button",{class:"mock",type:"button"}, el("b",{text:m.name}), el("span",{text:m.desc}));
+    b.addEventListener("click",()=>startMock(m));
+    mb.append(b);
+  });
+  document.querySelectorAll('input[name="order"]').forEach(r=>r.addEventListener("change",()=>{
+    document.getElementById("shuf-n").disabled=document.querySelector('input[name="order"]:checked').value!=="shuffle";
+  }));
+  document.getElementById("sel-all").addEventListener("click",()=>setAll(true));
+  document.getElementById("sel-none").addEventListener("click",()=>setAll(false));
+  setAll(true);
+}
+function syncGroup(g){
+  const cbs=[...document.querySelectorAll('.cat-cb[data-group="'+g+'"]')];
+  const all=document.getElementById("g-"+g);
+  const on=cbs.filter(c=>c.checked).length;
+  all.checked=on===cbs.length; all.indeterminate=on>0&&on<cbs.length;
+}
+function setAll(v){
+  document.querySelectorAll(".cat-cb").forEach(cb=>cb.checked=v);
+  GROUPS.forEach(syncGroup); refreshCount();
+}
+/* ---------- この端末に保存する解答記録 ----------
+   LOG = { 問題ID: [ {t:時刻(ms), ok:true/false}, ... ] }
+   ページに書き込んだ MISSES / OKS（チャットで報告した分）と合わせて使う。
+   同じ日・同じ結果の記録は、報告済みの分と重複しているとみなして1回に数える。 */
+const LOG_KEY="spi-log-v1";
+let LOG={};
+try{ LOG=JSON.parse(localStorage.getItem(LOG_KEY)||"{}")||{}; }catch(e){ LOG={}; }
+function saveLog(){ try{ localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); return true; }catch(e){ return false; } }
+function md(t){ const d=new Date(t); return (d.getMonth()+1)+"/"+d.getDate(); }
+function events(id){
+  // [並べ替え用キー, 表示用の日付, ○か×]
+  const ev=[], used={};
+  const yr=2026;
+  const keyOf=t=>{ const m=String(t).match(/(\d+)\/(\d+)/); return m?new Date(yr,Number(m[1])-1,Number(m[2])).getTime():0; };
+  (MISSES[id]||[]).forEach(t=>{ const k=keyOf(t); ev.push([k,String(t),"×"]); const u=md(k)+"×"; used[u]=(used[u]||0)+1; });
+  (OKS[id]||[]).forEach(t=>{ const k=keyOf(t)+1; ev.push([k,String(t),"○"]); const u=md(k)+"○"; used[u]=(used[u]||0)+1; });
+  (LOG[id]||[]).forEach(r=>{
+    const mark=r.ok?"○":"×", u=md(r.t)+mark;
+    if(used[u]>0){ used[u]--; return; }
+    ev.push([r.t+2, md(r.t), mark]);
+  });
+  ev.sort((a,b)=>a[0]-b[0]);
+  return ev;
+}
+function hist(id){ return events(id).map(e=>e[2]).join(""); }
+function missDates(id){ return events(id).filter(e=>e[2]==="×").map(e=>e[1]); }
+function okCount(id){ return events(id).filter(e=>e[2]==="○").length; }
+function logResult(id, ok){
+  (LOG[id]=LOG[id]||[]).push({t:Date.now(), ok:!!ok});
+  saveLog();
+}
+function streak(id){ const h=hist(id); const m=h.match(/○+$/); return m?m[0].length:0; }
+function skipOk(d){
+  if(!document.getElementById("skip-ok").checked) return false;
+  return streak(d.id)>=Number(document.getElementById("skip-n").value);
+}
+function selected(){
+  const picked=new Set([...document.querySelectorAll(".cat-cb:checked")].map(cb=>cb.dataset.group+"|"+cb.dataset.cat));
+  const onlyMiss=document.getElementById("only-miss").checked;
+  const lvs=new Set([...document.querySelectorAll(".lv-cb:checked")].map(cb=>Number(cb.dataset.level)));
+  return ALL.filter(d=>picked.has(d.group+"|"+d.cat) && lvs.has(d.level) && (!onlyMiss || missDates(d.id).length) && !skipOk(d));
+}
+function refreshCount(){
+  const list=selected();
+  document.getElementById("count").textContent=list.length+"題（小問 "+subCount(list)+"問）";
+  document.getElementById("start-btn").disabled=list.length===0;
+}
+function rangeLabel(){
+  const parts=[];
+  GROUPS.forEach(g=>{
+    const cbs=[...document.querySelectorAll('.cat-cb[data-group="'+g+'"]')];
+    const on=cbs.filter(c=>c.checked).map(c=>c.dataset.cat);
+    if(on.length===cbs.length) parts.push(g+"すべて");
+    else if(on.length) parts.push(g+"（"+on.join("・")+"）");
+  });
+  let s=parts.join("＋");
+  const lvAll=[...document.querySelectorAll(".lv-cb:not(:disabled)")];
+  const lvOn=lvAll.filter(c=>c.checked).map(c=>"段階"+c.dataset.level);
+  if(lvOn.length<lvAll.length) s+="／"+lvOn.join("・");
+  if(document.getElementById("only-miss").checked) s+="／ミスした問題だけ";
+  if(document.getElementById("skip-ok").checked) s+="／直近"+document.getElementById("skip-n").value+"回連続正解を除く";
+  return s;
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+
+/* ---------- 模擬テスト ---------- */
+const MOCKS = [
+  {name:"ミニ模試", n:10, desc:"10題・段階4中心（段階4×7、段階5×3）・推論4題＋計算6題", grp:{"推論":4,"計算":6}, lv:{4:7,5:3,6:0}},
+  {name:"標準模試", n:20, desc:"20題・段階4と5が半分ずつ・推論8題＋計算12題", grp:{"推論":8,"計算":12}, lv:{4:10,5:10,6:0}},
+  {name:"実戦模試", n:20, desc:"20題・段階5中心（段階4×4、段階5×12、段階6×4）・推論10題＋計算10題", grp:{"推論":10,"計算":10}, lv:{4:4,5:12,6:4}},
+  {name:"苦手克服模試", n:15, desc:"15題・順列・組合せ／確率／損益から5題ずつ", cats:{"順列・組合せ":5,"確率":5,"損益":5}}
+];
+function buildMock(m){
+  const pool=shuffle(ALL.filter(d=>!skipOk(d)));
+  const out=[], used=new Set();
+  if(m.cats){
+    Object.entries(m.cats).forEach(([c,k])=>{
+      pool.filter(d=>d.group==="計算"&&d.cat===c).slice(0,k).forEach(d=>{ out.push(d); used.add(d.id); });
+    });
+    return shuffle(out);
+  }
+  const cap=Math.max(2,Math.ceil(m.n/8));
+  const g=Object.assign({},m.grp), l=Object.assign({},m.lv), cc={};
+  const tryAdd=(d,useLv,useCap)=>{
+    if(used.has(d.id)||!(g[d.group]>0)) return;
+    if(useLv && !(l[d.level]>0)) return;
+    const key=d.group+"|"+d.cat;
+    if(useCap && (cc[key]||0)>=cap) return;
+    out.push(d); used.add(d.id); g[d.group]--; if(l[d.level]>0) l[d.level]--; cc[key]=(cc[key]||0)+1;
+  };
+  [6,5,4].forEach(v=>pool.forEach(d=>{ if(out.length<m.n && d.level===v) tryAdd(d,true,true); }));
+  [[false,true],[false,false]].forEach(([a,b])=>pool.forEach(d=>{ if(out.length<m.n) tryAdd(d,a,b); }));
+  return shuffle(out);
+}
+function startMock(m){
+  session=buildMock(m);
+  const lv={4:0,5:0,6:0}; session.forEach(d=>lv[d.level]++);
+  document.getElementById("range").textContent="模擬テスト："+m.name+"（"+session.length+"題・段階4×"+lv[4]+"、段階5×"+lv[5]+"、段階6×"+lv[6]+"）";
+  document.getElementById("start").hidden=true;
+  document.getElementById("quiz").hidden=false;
+  renderQuiz();
+  window.scrollTo(0,0);
+}
+
+function startQuiz(){
+  session=selected().slice();
+  const mode=document.querySelector('input[name="order"]:checked').value;
+  if(mode==="shuffle"){ shuffle(session); const k=Number(document.getElementById("shuf-n").value); if(k>0) session=session.slice(0,k); }
+  else {
+    const rank=d=>[GROUPS.indexOf(d.group), catsOf(d.group).indexOf(d.cat), d.code];
+    session.sort((x,y)=>{ const a=rank(x),b=rank(y); return a[0]-b[0]||a[1]-b[1]||a[2].localeCompare(b[2]); });
+  }
+  document.getElementById("range").textContent="範囲："+rangeLabel()+"／"+(mode==="shuffle"?"シャッフル（"+session.length+"題）":"分野順");
+  document.getElementById("start").hidden=true;
+  document.getElementById("quiz").hidden=false;
+  renderQuiz();
+  window.scrollTo(0,0);
+}
+function backToStart(){
+  document.getElementById("quiz").hidden=true;
+  document.getElementById("start").hidden=false;
+  window.scrollTo(0,0);
+}
+
+/* ---------- 問題画面 ---------- */
+function updateScore(){
+  const keys=Object.keys(state);
+  document.getElementById("sc-all").textContent=subCount(session);
+  document.getElementById("sc-done").textContent=keys.filter(k=>state[k].done).length;
+  document.getElementById("sc-ok").textContent=keys.filter(k=>state[k].ok).length;
+  const done=keys.filter(k=>state[k].done).length;
+  document.getElementById("finish").textContent = done>=subCount(session) ? "結果を見る" : "中断して結果を見る";
+  const finished = done>=subCount(session) && subCount(session)>0;
+  session.forEach(d=>{
+    if(logged.has(d.id)) return;
+    const ks=d.subs.map((_,si)=>state[d.id+"-"+si]);
+    if(ks.every(v=>v&&v.done)){ logged.add(d.id); logResult(d.id, ks.every(v=>v.ok)); }
+  });
+  markJump();
+  if(finished && !finalShown){ finalShown=true; showSummary(true); }
+  else if(!document.getElementById("summary").hidden){ showSummary(false); }
+}
+let summaryShown=false, finalShown=false;
+function fmtDate(){ const d=new Date(); return (d.getMonth()+1)+"/"+d.getDate()+" "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0"); }
+function showSummary(scroll){
+  summaryShown=true;
+  const keys=Object.keys(state).filter(k=>state[k].done);
+  const total=subCount(session);
+  const wrong=keys.map(k=>state[k]).filter(v=>!v.ok).sort((a,b)=>a.meta.order-b.meta.order||a.meta.si-b.meta.si);
+  const okN=keys.length-wrong.length;
+  const finished=keys.length>=total;
+  const lines=[];
+  lines.push("SPI非言語 問題集 結果（"+fmtDate()+(finished?" 終了":" 中断")+"）");
+  lines.push(document.getElementById("range").textContent);
+  const gN=wrong.filter(v=>v.giveup).length;
+  lines.push("解答 "+keys.length+"/"+total+"問　正解 "+okN+"問　不正解 "+wrong.length+"問"+(gN?"（うち「わからない」"+gN+"問）":"")+(finished?"":"　未解答 "+(total-keys.length)+"問"));
+  if(wrong.length){
+    lines.push("【不正解・わからない】");
+    wrong.forEach(v=>{
+      lines.push("・No."+v.meta.code+v.meta.sub+"（"+v.meta.label+"）　自分の答え："+v.your+"／正答："+v.correct);
+      const r=REF[v.meta.pid]; if(r) lines.push("　　復習："+r.join("／"));
+    });
+  } else {
+    lines.push("不正解の問題はありません。");
+  }
+  const okCodes=session.filter(d=>d.subs.every((_,si)=>state[d.id+"-"+si]&&state[d.id+"-"+si].done&&state[d.id+"-"+si].ok)).map(d=>d.code);
+  lines.push("【正解】"+(okCodes.length?okCodes.join("・"):"なし"));
+  const text=lines.join("\n");
+  const panel=document.getElementById("summary");
+  panel.hidden=false;
+  document.getElementById("sum-head").textContent=finished?"結果（すべて解答済み）":"結果（ここまでの分）";
+  document.getElementById("sum-text").value=text;
+  document.getElementById("copy-msg").textContent="";
+  if(scroll) panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function showResult(box, ok, correctText, exp){
+  box.className="result show "+(ok?"ok":"ng");
+  box.innerHTML="";
+  box.append(el("div",{class:"verdict",text:(ok?"正解":(box.dataset.giveup==="1"?"わからない":"不正解"))+"　正答："+correctText}));
+  exp.forEach(t=>box.append(el("p",{text:t})));
+  const refs=REF[box.dataset.pid];
+  if(refs){
+    const r=el("div",{class:"refs"}, el("div",{class:"refs-h",text:"復習するなら（似た型の問題・解説がある場所）"}));
+    r.append(el("ul",{}, refs.map(t=>el("li",{text:t}))));
+    box.append(r);
+  }
+}
+function buildSub(s, key, immediate, onGraded, meta){
+  const wrap=el("div",{class:"sub"});
+  wrap.append(el("div",{class:"fmt",text:s.fmt+"形式"}));
+  wrap.append(el("p",{class:"ask",text:s.ask}));
+  if(s.claims && s.claims.length) wrap.append(el("ul",{class:"claims"}, s.claims.map(c=>el("li",{text:c}))));
+  const box=el("div",{class:"result","aria-live":"polite"});
+  box.dataset.pid=meta?meta.pid:"";
+  const api={wrap};
+  if(s.multi){
+    const chosen=new Set(); let gaveUp=false;
+    const opts=el("div",{class:"opts",role:"group","aria-label":"選択肢（複数選択）"});
+    const giveup=el("button",{class:"giveup",type:"button","aria-pressed":"false",text:"わからない"});
+    const buttons=s.opts.map((o,i)=>{
+      const b=el("button",{class:"opt chk",type:"button","aria-pressed":"false"}, el("span",{class:"box","aria-hidden":"true"}), el("span",{class:"k",text:K[i]}), el("span",{text:o}));
+      b.addEventListener("click",()=>{
+        gaveUp=false; giveup.classList.remove("selected"); giveup.setAttribute("aria-pressed","false");
+        if(chosen.has(i)) chosen.delete(i); else chosen.add(i);
+        b.classList.toggle("selected",chosen.has(i)); b.setAttribute("aria-pressed",String(chosen.has(i)));
+      });
+      return b;
+    });
+    buttons.forEach(b=>opts.append(b));
+    const ansSet=new Set(s.ans);
+    const fmtSet=arr=>arr.slice().sort((a,b)=>a-b).map(i=>K[i]+"（"+s.opts[i]+"）").join("・");
+    api.isAnswered=()=>gaveUp||chosen.size>0;
+    api.grade=()=>{
+      const ok=!gaveUp && chosen.size===ansSet.size && [...chosen].every(i=>ansSet.has(i));
+      buttons.forEach((bb,j)=>{ bb.disabled=true; bb.classList.remove("selected"); if(ansSet.has(j)) bb.classList.add("correct"); else if(chosen.has(j)) bb.classList.add("wrong"); });
+      giveup.disabled=true;
+      state[key]={done:true,ok,giveup:gaveUp,meta,your:gaveUp?"わからない":fmtSet([...chosen]),correct:fmtSet(s.ans)};
+      box.dataset.giveup=gaveUp?"1":"";
+      showResult(box, ok, fmtSet(s.ans), s.exp);
+      return ok;
+    };
+    let btn=null;
+    api.reset=()=>{ chosen.clear(); gaveUp=false; buttons.forEach(b=>{ b.disabled=false; b.classList.remove("correct","wrong","selected"); b.setAttribute("aria-pressed","false"); }); giveup.disabled=false; giveup.classList.remove("selected"); giveup.setAttribute("aria-pressed","false"); box.className="result"; delete state[key]; if(btn) btn.style.display=""; };
+    giveup.addEventListener("click",()=>{
+      gaveUp=true; chosen.clear(); buttons.forEach(b=>{ b.classList.remove("selected"); b.setAttribute("aria-pressed","false"); });
+      giveup.classList.add("selected"); giveup.setAttribute("aria-pressed","true");
+      if(immediate){ api.grade(); if(btn) btn.style.display="none"; onGraded(); }
+    });
+    const row=el("div",{class:"giveup-row"});
+    if(immediate){
+      btn=el("button",{class:"btn",type:"button",text:"答え合わせ"});
+      btn.addEventListener("click",()=>{ if(!api.isAnswered()) return; api.grade(); btn.style.display="none"; onGraded(); });
+      row.append(btn," ");
+    }
+    row.append(giveup);
+    wrap.append(el("p",{class:"range",text:"当てはまるものをすべて選んでから答え合わせをしてください（複数選択）。"}), opts, row, box);
+  } else   if(s.frac){
+    const nI=el("input",{type:"number",inputmode:"numeric",id:"fn-"+key,"aria-label":"分子"});
+    const dI=el("input",{type:"number",inputmode:"numeric",id:"fd-"+key,"aria-label":"分母"});
+    let gaveUp=false;
+    const giveup=el("button",{class:"giveup",type:"button","aria-pressed":"false",text:"わからない"});
+    const row=el("div",{class:"numrow"}, el("span",{text:"［"}), nI, el("span",{text:"］／［"}), dI, el("span",{text:"］"}));
+    const ansText=s.frac[0]+"/"+s.frac[1];
+    api.isAnswered=()=>gaveUp||(nI.value!==""&&dI.value!=="");
+    api.grade=()=>{
+      const ok=!gaveUp && Number(nI.value)===s.frac[0] && Number(dI.value)===s.frac[1];
+      nI.disabled=true; dI.disabled=true; giveup.disabled=true;
+      let your=gaveUp?"わからない":nI.value+"/"+dI.value;
+      if(!gaveUp && !ok && Number(dI.value)>0 && Number(nI.value)*s.frac[1]===Number(dI.value)*s.frac[0]) your+="（約分されていない）";
+      state[key]={done:true,ok,giveup:gaveUp,meta,your,correct:ansText};
+      box.dataset.giveup=gaveUp?"1":"";
+      showResult(box, ok, ansText, s.exp);
+      return ok;
+    };
+    let btn=null;
+    const clearGive=()=>{ if(gaveUp){ gaveUp=false; giveup.classList.remove("selected"); giveup.setAttribute("aria-pressed","false"); } };
+    nI.addEventListener("input",clearGive); dI.addEventListener("input",clearGive);
+    api.reset=()=>{ gaveUp=false; nI.disabled=false; dI.disabled=false; nI.value=""; dI.value=""; giveup.disabled=false; giveup.classList.remove("selected"); giveup.setAttribute("aria-pressed","false"); box.className="result"; delete state[key]; if(btn) btn.style.display=""; };
+    giveup.addEventListener("click",()=>{
+      gaveUp=true; nI.value=""; dI.value=""; giveup.classList.add("selected"); giveup.setAttribute("aria-pressed","true");
+      if(immediate){ api.grade(); if(btn) btn.style.display="none"; onGraded(); }
+    });
+    if(immediate){
+      btn=el("button",{class:"btn",type:"button",text:"答え合わせ"});
+      const run=()=>{ if(!api.isAnswered()){ (nI.value===""?nI:dI).focus(); return; } api.grade(); btn.style.display="none"; onGraded(); };
+      btn.addEventListener("click",run);
+      dI.addEventListener("keydown",e=>{ if(e.key==="Enter") run(); });
+      row.append(btn);
+    }
+    row.append(giveup);
+    wrap.append(row, box);
+  } else if(s.num!==undefined){
+    const input=el("input",{type:"number",inputmode:"numeric",id:"in-"+key,"aria-label":"答えを入力"});
+    const row=el("div",{class:"numrow"}, input, s.unit?el("span",{text:s.unit}):null);
+    let gaveUp=false;
+    const giveup=el("button",{class:"giveup",type:"button","aria-pressed":"false",text:"わからない"});
+    api.isAnswered=()=>gaveUp||input.value!=="";
+    api.grade=()=>{
+      const ok=!gaveUp && Number(input.value)===s.num;
+      input.disabled=true; giveup.disabled=true;
+      state[key]={done:true,ok,giveup:gaveUp,meta,your:gaveUp?"わからない":input.value+(s.unit||""),correct:s.num.toLocaleString("ja-JP")+(s.unit||"")};
+      box.dataset.giveup=gaveUp?"1":"";
+      showResult(box, ok, s.num.toLocaleString("ja-JP")+(s.unit||""), s.exp);
+      return ok;
+    };
+    let btn=null;
+    api.reset=()=>{ gaveUp=false; input.disabled=false; giveup.disabled=false; giveup.classList.remove("selected"); giveup.setAttribute("aria-pressed","false"); input.value=""; box.className="result"; delete state[key]; if(btn) btn.style.display=""; };
+    input.addEventListener("input",()=>{ if(gaveUp){ gaveUp=false; giveup.classList.remove("selected"); giveup.setAttribute("aria-pressed","false"); } });
+    giveup.addEventListener("click",()=>{
+      gaveUp=true; input.value=""; giveup.classList.add("selected"); giveup.setAttribute("aria-pressed","true");
+      if(immediate){ api.grade(); if(btn) btn.style.display="none"; onGraded(); }
+    });
+    if(immediate){
+      btn=el("button",{class:"btn",type:"button",text:"答え合わせ"});
+      const run=()=>{ if(!api.isAnswered()){ input.focus(); return; } api.grade(); btn.style.display="none"; onGraded(); };
+      btn.addEventListener("click",run);
+      input.addEventListener("keydown",e=>{ if(e.key==="Enter") run(); });
+      row.append(btn);
+    }
+    row.append(giveup);
+    wrap.append(row, box);
+  } else {
+    let chosen=null;
+    const opts=el("div",{class:"opts",role:"group","aria-label":"選択肢"});
+    const buttons=s.opts.map((o,i)=>{
+      const b=el("button",{class:"opt",type:"button","aria-pressed":"false"}, el("span",{class:"k",text:K[i]}), el("span",{text:o}));
+      b.addEventListener("click",()=>{
+        chosen=i;
+        buttons.forEach((bb,j)=>{ bb.classList.toggle("selected",j===i); bb.setAttribute("aria-pressed",String(j===i)); });
+        if(immediate){ api.grade(); onGraded(); }
+      });
+      return b;
+    });
+    buttons.forEach(b=>opts.append(b));
+    const giveup=el("button",{class:"giveup",type:"button","aria-pressed":"false",text:"わからない"});
+    giveup.addEventListener("click",()=>{
+      chosen=-1;
+      buttons.forEach(bb=>{ bb.classList.remove("selected"); bb.setAttribute("aria-pressed","false"); });
+      giveup.classList.add("selected"); giveup.setAttribute("aria-pressed","true");
+      if(immediate){ api.grade(); onGraded(); }
+    });
+    buttons.forEach(b=>b.addEventListener("click",()=>{ giveup.classList.remove("selected"); giveup.setAttribute("aria-pressed","false"); }));
+    api.isAnswered=()=>chosen!==null;
+    api.grade=()=>{
+      const ok=chosen===s.ans;
+      buttons.forEach((bb,j)=>{ bb.disabled=true; bb.classList.remove("selected"); if(j===s.ans) bb.classList.add("correct"); else if(j===chosen) bb.classList.add("wrong"); });
+      giveup.disabled=true;
+      state[key]={done:true,ok,giveup:chosen===-1,meta,your:chosen===-1?"わからない":K[chosen]+"（"+s.opts[chosen]+"）",correct:K[s.ans]+"（"+s.opts[s.ans]+"）"};
+      box.dataset.giveup=chosen===-1?"1":"";
+      showResult(box, ok, K[s.ans]+"（"+s.opts[s.ans]+"）", s.exp);
+      return ok;
+    };
+    api.reset=()=>{
+      chosen=null;
+      buttons.forEach(b=>{ b.disabled=false; b.classList.remove("correct","wrong","selected"); b.setAttribute("aria-pressed","false"); });
+      giveup.disabled=false; giveup.classList.remove("selected"); giveup.setAttribute("aria-pressed","false");
+      box.className="result"; delete state[key];
+    };
+    wrap.append(opts, el("div",{class:"giveup-row"},giveup), box);
+  }
+  return api;
+}
+let logged=new Set();
+function renderQuiz(){
+  summaryShown=false; finalShown=false; logged=new Set();
+  document.getElementById("summary").hidden=true;
+  const list=document.getElementById("list");
+  list.innerHTML="";
+  for(const k in state) delete state[k];
+  session.forEach((d,n)=>{
+    const card=el("article",{class:"card",id:"q-"+d.id});
+    const head=el("div",{class:"card-head"},
+      el("span",{class:"qno",text:"第"+(n+1)+"問"}),
+      el("span",{class:"code",text:"No."+d.code}),
+      el("span",{class:"tag meta",text:d.group+"（"+d.cat+"）"}),
+      el("span",{class:"lv meta lv"+d.level,text:"段階"+d.level+"相当"}));
+    if(!document.getElementById("show-meta").checked) card.classList.add("hide-meta");
+    const reveal=()=>card.classList.remove("hide-meta");
+    { const ms=missDates(d.id); if(ms.length) head.append(el("span",{class:"miss meta",text:"ミス "+ms.join("・")})); }
+    { const oc=okCount(d.id); if(oc) head.append(el("span",{class:"okb meta",text:"正解 "+oc+"回"+(streak(d.id)?"（直近"+streak(d.id)+"連続）":"")})); }
+    card.append(head);
+    if(d.subs.length>1) card.append(el("p",{class:"kumi",text:"この問題は"+d.subs.length+"問組です"}));
+    card.append(el("p",{class:"stem",text:d.stem}));
+    if(d.table){
+      const t=el("table",{class:"data"});
+      t.append(el("tr",{}, d.table.head.map(h=>el("th",{text:h}))));
+      d.table.rows.forEach(r=>t.append(el("tr",{}, r.map(c=>el("td",{text:c})))));
+      card.append(el("div",{style:"overflow-x:auto"},t));
+    }
+    if(d.conds.length) card.append(el("ul",{class:"conds"}, d.conds.map(c=>el("li",{text:c}))));
+    const multi=d.subs.length>1;
+    const retry=el("button",{class:"retry",type:"button",text:"もう一度解く"});
+    retry.style.display="none";
+    const subs=d.subs.map((s,si)=>buildSub(s, d.id+"-"+si, !multi, ()=>{ retry.style.display="inline"; reveal(); updateScore(); },
+      {order:n, si, pid:d.id, code:d.code, label:d.group+"・"+d.cat+"・段階"+d.level, sub:multi?"("+(si+1)+")":""}));
+    subs.forEach(a=>card.append(a.wrap));
+    if(multi){
+      const bar=el("div",{class:"card-check"});
+      const btn=el("button",{class:"btn",type:"button",text:"まとめて答え合わせ"});
+      const hint="すべての小問に答えてから押してください。";
+      const msg=el("span",{class:"msg",text:hint});
+      const total=el("span",{class:"total"});
+      btn.addEventListener("click",()=>{
+        const left=subs.filter(a=>!a.isAnswered()).length;
+        if(left){ msg.textContent="まだ答えていない小問が"+left+"問あります。"; return; }
+        const okCount=subs.map(a=>a.grade()).filter(Boolean).length;
+        total.textContent=(okCount===subs.length?"全問正解":"不正解あり")+"（"+okCount+"/"+subs.length+"問正解）";
+        total.className="total "+(okCount===subs.length?"ok":"ng");
+        btn.style.display="none"; msg.textContent=""; retry.style.display="inline"; reveal();
+        updateScore();
+      });
+      retry.addEventListener("click",()=>{
+        subs.forEach(a=>a.reset());
+        btn.style.display=""; total.textContent=""; msg.textContent=hint;
+        retry.style.display="none"; updateScore();
+      });
+      bar.append(btn, msg, total, retry);
+      card.append(bar);
+    } else {
+      retry.addEventListener("click",()=>{ subs.forEach(a=>a.reset()); retry.style.display="none"; updateScore(); });
+      card.append(retry);
+    }
+    list.append(card);
+  });
+  cards=[...list.children];
+  const jump=document.getElementById("jump"); jump.innerHTML="";
+  session.forEach((d,n)=>{ const b=el("button",{type:"button",text:String(n+1)}); b.addEventListener("click",()=>go(n)); jump.append(b); });
+  go(0);
+  updateScore();
+}
+let cards=[], cur=0;
+function go(i){
+  if(!cards.length) return;
+  cur=Math.max(0,Math.min(cards.length-1,i));
+  cards.forEach((c,j)=>c.hidden=(j!==cur));
+  document.getElementById("pos").textContent=(cur+1)+" / "+cards.length+"問";
+  document.getElementById("prev").disabled=(cur===0);
+  document.getElementById("next").textContent=(cur===cards.length-1)?"結果を見る":"次の問題 →";
+  markJump();
+  const jb=document.getElementById("jump").children[cur]; if(jb&&jb.scrollIntoView) jb.scrollIntoView({block:"nearest",inline:"center"});
+  window.scrollTo(0,0);
+}
+function markJump(){
+  const jb=document.getElementById("jump").children;
+  session.forEach((d,n)=>{
+    const b=jb[n]; if(!b) return;
+    const ks=d.subs.map((_,si)=>state[d.id+"-"+si]);
+    let c="";
+    if(ks.every(v=>v&&v.done)) c=ks.every(v=>v.ok)?"ok":"ng";
+    b.className=c+(n===cur?" cur":"");
+  });
+}
+
+document.getElementById("start-btn").addEventListener("click",startQuiz);
+document.getElementById("prev").addEventListener("click",()=>go(cur-1));
+document.getElementById("next").addEventListener("click",()=>{ if(cur===cards.length-1) showSummary(true); else go(cur+1); });
+document.getElementById("finish").addEventListener("click",()=>showSummary(true));
+document.getElementById("finish2").addEventListener("click",()=>showSummary(true));
+document.getElementById("copy").addEventListener("click",async()=>{
+  const ta=document.getElementById("sum-text"); const msg=document.getElementById("copy-msg");
+  try{ await navigator.clipboard.writeText(ta.value); msg.textContent="コピーしました。"; }
+  catch(e){ ta.focus(); ta.select(); msg.textContent="自動でコピーできませんでした。選択された文章を長押ししてコピーしてください。"; }
+});
+document.getElementById("back").addEventListener("click",backToStart);
+document.getElementById("back2").addEventListener("click",backToStart);
+document.getElementById("reset").addEventListener("click",()=>{ renderQuiz(); window.scrollTo(0,0); });
+/* ---------- 記録のバックアップ ---------- */
+function logInfo(){
+  let n=0, ok=0; Object.values(LOG).forEach(a=>{ n+=a.length; ok+=a.filter(r=>r.ok).length; });
+  const el=document.getElementById("log-info");
+  if(el) el.textContent = "解いた結果はこの端末に自動で保存され、「続けて正解した問題を除く」や「ミス」バッジに反映されます（オフラインでも使えます）。現在 "+n+"件（正解 "+ok+"件）。機種変更やデータ削除に備えて、ときどき書き出して、メモなどに保存しておくと安心です。";
+}
+function openLogBox(mode){
+  const box=document.getElementById("log-box"), ta=document.getElementById("log-text");
+  box.hidden=false; document.getElementById("log-msg").textContent="";
+  if(mode==="export"){
+    ta.value=JSON.stringify({v:1, log:LOG}); ta.readOnly=true;
+    document.getElementById("log-label").textContent="この文字列をコピーして保存してください。";
+    document.getElementById("log-do").textContent="コピーする"; box.dataset.mode="export";
+  } else {
+    ta.value=""; ta.readOnly=false;
+    document.getElementById("log-label").textContent="書き出した文字列を貼り付けてください。今の記録に追加されます（同じ記録は重複しません）。";
+    document.getElementById("log-do").textContent="読み込む"; box.dataset.mode="import";
+  }
+}
+document.getElementById("log-export").addEventListener("click",()=>openLogBox("export"));
+document.getElementById("log-import").addEventListener("click",()=>openLogBox("import"));
+document.getElementById("log-do").addEventListener("click",async()=>{
+  const box=document.getElementById("log-box"), ta=document.getElementById("log-text"), msg=document.getElementById("log-msg");
+  if(box.dataset.mode==="export"){
+    try{ await navigator.clipboard.writeText(ta.value); msg.textContent="コピーしました。"; }
+    catch(e){ ta.focus(); ta.select(); msg.textContent="自動でコピーできませんでした。選択された文字列を長押ししてコピーしてください。"; }
+    return;
+  }
+  try{
+    const data=JSON.parse(ta.value.trim()); const src=data.log||data; let add=0;
+    Object.entries(src).forEach(([id,arr])=>{
+      if(!Array.isArray(arr)) return;
+      const have=new Set((LOG[id]||[]).map(r=>r.t+"|"+r.ok));
+      arr.forEach(r=>{ if(r&&typeof r.t==="number"&&!have.has(r.t+"|"+!!r.ok)){ (LOG[id]=LOG[id]||[]).push({t:r.t,ok:!!r.ok}); add++; } });
+      if(LOG[id]) LOG[id].sort((a,b)=>a.t-b.t);
+    });
+    saveLog(); logInfo(); refreshCount(); msg.textContent=add+"件を読み込みました。";
+  }catch(e){ msg.textContent="読み込めませんでした。書き出した文字列をそのまま貼り付けてください。"; }
+});
+logInfo();
+document.getElementById("back").addEventListener("click",logInfo);
+document.getElementById("back2").addEventListener("click",logInfo);
+
+/* ---------- オフライン対応（ホーム画面に追加して使う版のみ有効） ---------- */
+if("serviceWorker" in navigator && location.protocol==="https:" && /github\.io$/.test(location.hostname)){
+  window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+}
+
+buildStart();
+</script>
+</body>
+</html>
