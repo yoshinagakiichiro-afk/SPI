@@ -2,6 +2,6 @@
 
 テストセンター形式に合わせた、自分用のSPI非言語（推論・計算）問題集です。
 
-- ページ：https://yoshinagakiichiro-afk.github.io/spi/
+- ページ：https://yoshinagakiichiro-afk.github.io/SPI/
 - iPhone / iPad：Safariで開き、共有ボタン →「ホーム画面に追加」。一度開けば、その後はオフラインでも使えます。
 - 解いた記録はその端末の中だけに保存されます（このリポジトリには入りません）。
