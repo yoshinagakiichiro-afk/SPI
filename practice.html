@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>順列・組合せ・確率 練習ドリル</title>
+<meta name="theme-color" content="#f6f7f4">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --paper:#f6f7f4; --card:#ffffff; --ink:#1d2421; --sub:#5b6661; --rule:#d9ddd8;
+  --accent:#1f5f8b; --accent-soft:#e3eef6;
+  --p:#1f5f8b; --p-soft:#e3eef6;      /* 順列 */
+  --c:#2f7d4f; --c-soft:#e2f2e8;      /* 組合せ */
+  --k:#b5591f; --k-soft:#fbeadf;      /* 確率 */
+  --m:#7a4fa0; --m-soft:#efe6f7;      /* かけ算 */
+  --ok:#2f7d4f; --ng:#b33a3a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Sans","BIZ UDPGothic","Yu Gothic",system-ui,sans-serif;font-size:16px;line-height:1.8}
+main{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+header.top{padding:8px 0 4px}
+h1{font-size:1.45rem;line-height:1.4;margin:6px 0 4px}
+.lead{color:var(--sub);margin:0 0 8px}
+.back{display:inline-block;font-size:.9rem;color:var(--accent);text-decoration:none;margin-bottom:4px}
+nav.toc{display:flex;gap:6px;overflow-x:auto;padding:8px 0 12px;position:sticky;top:0;background:var(--paper);z-index:3;border-bottom:1px solid var(--rule)}
+nav.toc a{flex:0 0 auto;font-size:.82rem;padding:4px 10px;border:1px solid var(--rule);border-radius:999px;color:var(--ink);text-decoration:none;background:var(--card)}
+section{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px 16px;margin:16px 0}
+section h2{font-size:1.15rem;margin:0 0 10px;line-height:1.5}
+.step{display:inline-block;font-size:.75rem;font-weight:700;color:#fff;background:var(--ink);border-radius:999px;padding:1px 9px;margin-right:6px;vertical-align:2px}
+p{margin:8px 0}
+.big{font-size:1.1rem;font-weight:700}
+.tag{display:inline-block;font-weight:700;padding:0 8px;border-radius:6px;font-size:.92rem}
+.tp{background:var(--p-soft);color:var(--p)} .tc{background:var(--c-soft);color:var(--c)} .tk{background:var(--k-soft);color:var(--k)} .tm{background:var(--m-soft);color:var(--m)}
+.box{border-radius:10px;padding:10px 12px;margin:10px 0}
+.box.p{background:var(--p-soft)} .box.c{background:var(--c-soft)} .box.k{background:var(--k-soft)} .box.m{background:var(--m-soft)} .box.g{background:#f1f2ef}
+.key{border:2px solid var(--ink);border-radius:12px;padding:12px;text-align:center;font-weight:700;font-size:1.15rem;margin:12px 0;background:#fffdf5}
+.three{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:600px){.three{grid-template-columns:1fr 1fr 1fr}}
+.three .box h3{margin:0 0 4px;font-size:1rem}
+.three .box ul{margin:4px 0 0;padding-left:1.1em;font-size:.92rem}
+svg{display:block;max-width:100%;height:auto}
+.seg{display:flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin:10px 0}
+.seg button{flex:1;padding:10px 6px;border:0;background:#fff;font:inherit;font-size:.92rem;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff;font-weight:700}
+.pairs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.pair{display:flex;align-items:center;gap:4px;padding:6px 8px;border-radius:10px;border:1px solid var(--rule);background:#fff}
+.pair .lab{font-size:.7rem;color:var(--sub);display:block;text-align:center;line-height:1.2}
+.pp{display:flex;flex-direction:column;align-items:center}
+.face{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:1rem}
+.fa{background:#d2643c}.fb{background:#3c7fd2}.fc{background:#3ca46a}.fd{background:#9a5ec2}.fe{background:#c29a2e}
+.grp{border:2px dashed var(--c);border-radius:12px;padding:6px 8px;display:flex;gap:4px;align-items:center;background:var(--c-soft)}
+.note{font-size:.85rem;color:var(--sub)}
+.formula{font-family:"SF Mono",Menlo,monospace;font-weight:700;font-size:1.05rem;background:#f1f2ef;border-radius:8px;padding:2px 8px}
+.calc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.calc label{font-size:.92rem}
+.calc select{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--rule);background:#fff}
+.seats{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.seat{min-width:54px;border:2px solid var(--p);border-radius:10px;text-align:center;padding:4px 6px;background:#fff}
+.seat .n{font-size:1.3rem;font-weight:800;color:var(--p);line-height:1.2}
+.seat .s{font-size:.7rem;color:var(--sub)}
+.times{font-weight:800;color:var(--sub)}
+.res{font-weight:800;font-size:1.15rem}
+.flow{border:1px solid var(--rule);border-radius:12px;padding:12px;background:#fbfbf9}
+.flow .q{font-weight:700;margin-bottom:8px}
+.flow .opts{display:flex;flex-wrap:wrap;gap:8px}
+.flow button,.quiz button{font:inherit;font-size:.92rem;padding:8px 12px;border-radius:10px;border:1px solid var(--rule);background:#fff;cursor:pointer;color:var(--ink)}
+.flow .path{font-size:.82rem;color:var(--sub);margin-bottom:6px}
+.flow .ans{border-radius:10px;padding:10px 12px;margin-top:6px}
+.dice{display:grid;grid-template-columns:28px repeat(6,1fr);gap:3px;max-width:340px;margin:8px 0}
+.dice div{text-align:center;font-size:.8rem;padding:4px 0;border-radius:5px;background:#f1f2ef}
+.dice .h{background:none;font-weight:700;color:var(--sub)}
+.dice .hit{background:var(--k);color:#fff;font-weight:700}
+table.t{border-collapse:collapse;width:100%;font-size:.88rem;margin:8px 0}
+table.t th,table.t td{border:1px solid var(--rule);padding:6px 6px;text-align:left;vertical-align:top}
+table.t th{background:#f1f2ef}
+.quiz .item{border:1px solid var(--rule);border-radius:12px;padding:12px;margin:10px 0;background:#fbfbf9}
+.quiz .qt{font-weight:700;margin-bottom:8px}
+.quiz .opts{display:flex;flex-wrap:wrap;gap:6px}
+.quiz button.right{background:var(--c-soft);border-color:var(--c);color:var(--c);font-weight:700}
+.quiz button.wrong{background:#f7e1e1;border-color:var(--ng);color:var(--ng)}
+.quiz .fb{margin-top:8px;font-size:.92rem;display:none;background:none}
+.score{font-weight:700;margin-top:8px}
+.mantra{background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px;margin:12px 0}
+.mantra ol{margin:6px 0 0;padding-left:1.3em}
+
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.tabs button{font:inherit;font-size:.88rem;padding:7px 12px;border-radius:999px;border:1px solid var(--rule);background:#fff;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.small{font-size:.88rem;color:var(--sub)}
+.solve .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.solve .opts button{text-align:left}
+.solve .opts button b{display:inline-block;width:1.3em;color:var(--sub)}
+.hintb{font:inherit;font-size:.82rem;margin-top:8px;padding:4px 10px;border-radius:999px;border:1px dashed var(--rule);background:transparent;color:var(--sub);cursor:pointer}
+.hint{font-size:.88rem;color:var(--accent);margin-top:6px;display:none}
+.fb ul{margin:4px 0 0;padding-left:1.2em}
+.again{font:inherit;font-size:.88rem;padding:7px 12px;border-radius:999px;border:1px solid var(--rule);background:#fff;cursor:pointer}
+.links{display:flex;flex-wrap:wrap;gap:12px;font-size:.9rem}
+.links a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <div class="links"><a id="l-index" href="index.html" hidden>← 問題集</a><a id="l-guide" href="https://claude.ai/artifact/A3U5AAX8heUeTiwQFHZoBY" target="_blank" rel="noopener">図解ガイド</a></div>
+  <h1>順列・組合せ・確率 練習ドリル</h1>
+  <p class="lead">①で「どれを使うか」を見分ける練習、②でむずかしめの問題を実際に解く練習をします。</p>
+</header>
+<nav class="toc"><a href="#s1">①どれを使う？</a><a href="#s2">②解いてみる（段階5）</a></nav>
+
+<section id="s1">
+  <h2><span class="step">1</span>どれを使う？（計算しない）</h2>
+  <p>答えは出さなくてOK。<b>道具を選ぶだけ</b>です。答え合わせのあとに式と答えが出ます。「基本」から順にどうぞ。</p>
+  <div class="tabs" id="t1"></div>
+  <div class="quiz" id="q1"></div>
+  <div class="score" id="sc1"></div>
+  <p><button type="button" class="again" id="a1">順番を入れかえてもう一度</button></p>
+</section>
+
+<section id="s2">
+  <h2><span class="step">2</span>解いてみる（段階5相当）</h2>
+  <p>テストセンターと同じ10択です。手が止まったら「ヒント」でどの道具を使うかだけ見られます。</p>
+  <div class="tabs" id="t2"></div>
+  <div class="quiz solve" id="q2"></div>
+  <div class="score" id="sc2"></div>
+  <p><button type="button" class="again" id="a2">順番を入れかえてもう一度</button></p>
+</section>
+</main>
+<script>
+const J10="AからIのいずれでもない";
+const JUDGE={"basic":{"name":"基本","opts":["順列 P","組合せ C","かけ算だけ","書き出す・かたまり等"],"q":[["10人の中から、リレーの第1走者・第2走者・第3走者を選ぶ。",0,"走る順番（役割）がちがう → 入れ替えると別物。10P3＝10×9×8"],["10人の中から、掃除当番を3人選ぶ。",1,"当番に役割の区別はない → 10C3"],["サイコロを3回振る。目の出方は全部で何通り？",2,"同じ目が何回出てもいい → 6×6×6"],["1〜5の数字カード（各1枚）から3枚使って3けたの数をつくる。",0,"123と321は別の数 → 5P3＝60"],["袋の中の赤玉4個・白玉3個から、同時に2個取り出す。全部の取り出し方は？",1,"同時に取り出す＝順番なし → 7C2＝21"],["円周上の8個の点から3点を選んで三角形をつくる。",1,"同じ3点なら同じ三角形 → 8C3"],["A〜Eの5人が一列に並ぶとき、AとBが隣り合う並び方。",3,"AとBをひとかたまりにして4つを並べ、AB/BAの2通りをかける → 4!×2"],["0〜9の数字で4けたの暗証番号をつくる（同じ数字を何度使ってもよい）。",2,"同じ数字OK → 10×10×10×10"],["大小2つのサイコロで、出た目の和が5になる場合は何通り？",3,"少ないので書き出す → (1,4)(2,3)(3,2)(4,1) の4通り"],["8人を、4人ずつ部屋Aと部屋Bに分ける。",1,"部屋Aに入る4人を選べば残りは自動でB → 8C4"]]},"p4":{"name":"順列・組合せ（段階4）","opts":["P（順番・役割あり）","C（選ぶだけ）","かけ算だけ（減らない）","かたまり（隣り合う）","全体から引く（〜でない・少なくとも）"],"q":[["9人の中から、議長と書記を1人ずつ選ぶ。",0,"議長と書記は役割がちがう → 9×8＝72通り"],["9人の中から、委員を2人選ぶ。",1,"委員2人に区別なし → (9×8)÷(2×1)＝36通り。1つ上の問題のちょうど半分"],["A、B、C、Dの4人が一列に並ぶとき、AとBが隣り合う並び方。",3,"ABを1人とみて3人を並べる 3×2×1＝6、中のAB/BAで×2 → 12通り"],["3人が、5つの部活からそれぞれ1つずつ選んで入る（同じ部活に入ってもよい）。",2,"同じ部活OK → 毎回5通りのまま → 5×5×5＝125通り"],["男子6人・女子4人から、男子2人と女子1人を選ぶ。",1,"男子から選ぶC × 女子から選ぶC → 6C2×4C1＝15×4＝60通り"],["女子3人を含む8人から3人選ぶとき、女子が少なくとも1人入る選び方。",4,"全体 8C3＝56 から、男子だけ 5C3＝10 を引く → 46通り"],["1〜6の数字カード（各1枚）から2枚使って、2けたの数をつくる。",0,"12と21は別の数 → 6×5＝30通り"],["○×で答える問題が5問ある。答え方は全部で何通り？",2,"どの問題も○か×の2通りで減らない → 2×2×2×2×2＝32通り"],["6人の中から、リレーの第1〜第4走者を選ぶ。",0,"走る順番がある → 6×5×4×3＝360通り"],["5種類のケーキから、ちがう種類を3つ選んで箱に入れる。",1,"箱の中に順番はない → 5C3＝10通り"],["A、Bを含む6人から3人選ぶとき、AとBが2人とも選ばれることはない選び方。",4,"全体 6C3＝20 から、AとBが両方入る（残り1人を4人から）4通りを引く → 16通り"]]},"k4":{"name":"確率（段階4）","opts":["Cで数えて割る（全部もCで）","表・書き出しで数えて割る","1から引く（少なくとも）","順番に起こる → かけ算"],"q":[["大小2つのサイコロを振るとき、出た目の積が12になる確率。",1,"36通りの表で数える → (2,6)(3,4)(4,3)(6,2)の4通り → 4/36＝1/9"],["赤玉3個・白玉5個から同時に2個取り出すとき、2個とも白玉の確率。",0,"同時＝順番なし → 5C2÷8C2＝10/28＝5/14"],["10円玉を4回投げるとき、少なくとも1回は表が出る確率。",2,"「1回も表が出ない（全部裏）」1/16 を1から引く → 15/16"],["当たり2本・はずれ8本のくじを、A、Bの順に引く（戻さない）。2人とも当たる確率。",3,"A 2/10 → B 残り9本中1本 1/9 → 2/10×1/9＝1/45"],["ヒットを打つ確率が0.3の打者が、2打席続けてヒットを打つ確率。",3,"確率が小数 → そのままかける 0.3×0.3＝0.09"],["大小2つのサイコロを振るとき、2つが同じ目になる確率。",1,"表の対角線 (1,1)〜(6,6) の6通り → 6/36＝1/6"],["5人の中からくじで2人を選ぶとき、AとBの2人が選ばれる確率。",0,"全部 5C2＝10、当てはまるのは1通り → 1/10"],["A、B、Cの3人がじゃんけんを1回するとき、Aだけが勝つ確率。",1,"全部 3×3×3＝27。Aだけ勝つのはAがグー・チョキ・パーで勝つ3通り → 3/27＝1/9"],["サイコロを3回振るとき、少なくとも1回は偶数の目が出る確率。",2,"「3回とも奇数」1/2×1/2×1/2＝1/8 を1から引く → 7/8"],["女子4人を含む10人から2人選ぶとき、2人とも女子の確率。",0,"4C2÷10C2＝6/45＝2/15"]]}};
+const SOLVE={"P": [{"q": "7人のサークルで、部長を1人と、役割のない幹事を2人選ぶ（兼任はしない）。　選び方は何通りか。", "opts": ["21通り", "42通り", "63通り", "84通り", "105通り", "126通り", "147通り", "210通り", "252通り"], "ans": 4, "exp": ["部長：7通り。", "幹事：残り6人から2人 → 6C2＝15通り。", "7×15＝105通り。全部をP（7×6×5＝210）にすると、幹事2人の入れ替えを二重に数えてしまう。"], "hint": "役割ありはP、役割なしはCで、分けてかける"}, {"q": "A、B、C、D、Eの5人が、円形のテーブルに座る。回転して同じになる座り方は同じとみなす。　座り方は何通りか。", "opts": ["12通り", "20通り", "24通り", "30通り", "48通り", "60通り", "96通り", "120通り", "625通り"], "ans": 2, "exp": ["Aを固定し、残り4人を並べる：4×3×2×1＝24通り。", "（一列に並べる5!＝120 を、回転の5で割っても同じ）"], "hint": "円に並べる：1人を固定して、残りを並べる"}, {"q": "A、A、B、B、Cの5枚の文字カードを、横一列に並べる。　並べ方は何通りか。", "opts": ["10通り", "15通り", "20通り", "24通り", "30通り", "40通り", "60通り", "90通り", "120通り"], "ans": 4, "exp": ["全部ちがうとすると 5!＝120通り。", "A2枚の入れ替え 2!＝2、B2枚の入れ替え 2!＝2 で割る。", "120÷(2×2)＝30通り。"], "hint": "同じものを含む：全部並べて、同じもの同士の並べ替えで割る"}, {"q": "店にリンゴ、ミカン、モモがそれぞれたくさんある。この中から合計5個を選んで買う（買わない種類があってもよい）。　買い方は何通りか。", "opts": ["10通り", "15通り", "18通り", "20通り", "21通り", "27通り", "35通り", "125通り", "243通り"], "ans": 4, "exp": ["5個の○と2本の｜を一列に並べる（例：○○｜○｜○○ ＝リンゴ2・ミカン1・モモ2）。", "7か所から仕切りの2か所を選ぶ：7C2＝21通り。", "3^5＝243 や 5C3 としないこと。"], "hint": "仕切りを入れる：同じ種類を何個でも選べる"}, {"q": "A、B、C、D、E、Fの6人を、2人ずつ3つの組に分ける。組には名前や順番の区別はない。　分け方は何通りか。", "opts": ["10通り", "15通り", "20通り", "30通り", "45通り", "60通り", "90通り", "120通り", "720通り"], "ans": 1, "exp": ["1組目：6C2＝15、2組目：4C2＝6、3組目：2C2＝1 → 15×6×1＝90。", "組に区別がないので、3組の並べ方 3!＝6 で割る：90÷6＝15通り。", "「部屋A・B・C」のように区別があれば 90通りのまま。"], "hint": "組に分ける：Cで順に選び、組に区別がなければ組の数の並べ替えで割る"}, {"q": "A、B、C、D、E、Fの6人が横一列に並ぶ。　AとBが隣り合わない並び方は何通りか。", "opts": ["120通り", "240通り", "360通り", "400通り", "480通り", "500通り", "600通り", "640通り", "720通り"], "ans": 4, "exp": ["全体：6!＝720通り。", "AとBが隣り合う：5!×2＝240通り（選07）。", "720－240＝480通り。"], "hint": "全体から引く（〜でない・少なくとも）"}, {"q": "男子3人、女子2人の5人が横一列に並ぶ。　両端が女子になる並び方は何通りか。", "opts": ["6通り", "8通り", "12通り", "18通り", "24通り", "36通り", "48通り", "72通り", "120通り"], "ans": 2, "exp": ["両端に女子2人を置く：2×1＝2通り。", "真ん中の3か所に男子3人：3×2×1＝6通り。", "2×6＝12通り。"], "hint": "P 順列：1つずつ減らしてかける（割らない）"}, {"q": "0、1、2、3、4の数字が1つずつ書かれた5枚のカードから3枚を選び、並べて3けたの整数をつくる。　つくれる3けたの整数は何通りか。", "opts": ["24通り", "36通り", "40通り", "48通り", "60通り", "64通り", "80通り", "100通り", "125通り"], "ans": 3, "exp": ["百の位：0以外の4通り。", "十の位：残り4枚（0も使える）から4通り、一の位：残り3通り。", "4×4×3＝48通り。5P3＝60 から「0が百の位」の 4×3＝12 を引いてもよい。"], "hint": "P 順列：1つずつ減らしてかける（割らない）"}, {"q": "8人を4人ずつ2つの組に分ける。組に名前や順番の区別はない。分け方は何通りか。", "opts": ["16通り", "28通り", "35通り", "56通り", "70通り", "105通り", "140通り", "280通り", "1680通り"], "ans": 2, "exp": ["1組目の4人を選ぶ：8C4＝70通り。", "組に区別がないので、2組の入れ替え（2通り）で割る：70÷2＝35通り。", "部屋A・Bのように区別があれば70通りのまま。"], "hint": "組に分ける：Cで選び、組に区別がなければ組の並べ替えで割る"}, {"q": "0、1、2、3、4、5の数字が1つずつ書かれた6枚のカードから3枚を選び、並べて3けたの整数をつくる。何通りか。", "opts": ["60通り", "80通り", "90通り", "100通り", "108通り", "120通り", "150通り", "180通り", "216通り"], "ans": 3, "exp": ["百の位：0以外の5通り。", "十の位：残り5枚から5通り、一の位：残り4通り。", "5×5×4＝100通り。"], "hint": "P 順列：条件のある位置（百の位）から先に決める"}, {"q": "1、2、3、4、5の数字が1つずつ書かれた5枚のカードを全部並べて5けたの整数をつくる。一の位が奇数になるものは何通りか。", "opts": ["24通り", "36通り", "48通り", "60通り", "72通り", "84通り", "96通り", "108通り", "120通り"], "ans": 4, "exp": ["一の位：1・3・5の3通り。", "残り4枚を並べる：4×3×2×1＝24通り。", "3×24＝72通り。"], "hint": "P 順列：条件のある位置（一の位）から先に決める"}, {"q": "10人を、3人・3人・4人の3つのグループに分ける。グループに名前はない。分け方は何通りか。", "opts": ["700通り", "1050通り", "1400通り", "2100通り", "2800通り", "4200通り", "6300通り", "8400通り", "12600通り"], "ans": 3, "exp": ["4人組：10C4＝210通り、3人組：残り6人から6C3＝20通り、残り3人は自動で決まる → 210×20＝4200。", "同じ人数の3人組2つは区別がないので÷2 → 2100通り。", "4人組は人数がちがうので区別できる。割るのは同じ人数の組どうしだけ。"], "hint": "組に分ける：Cで選び、区別のない組どうしの並べ替えで割る"}, {"q": "AとBを含む8人の中から3人を選ぶ。AとBの少なくとも一方が入る選び方は何通りか。", "opts": ["15通り", "20通り", "21通り", "30通り", "36通り", "40通り", "42通り", "56通り", "336通り"], "ans": 4, "exp": ["全体：8C3＝56通り。", "AもBも入らない：残り6人から3人 6C3＝20通り。", "56－20＝36通り。"], "hint": "全体から引く（少なくとも）"}], "K": [{"q": "ある人が試験Pと試験Qを受ける。Pに合格する確率は0.7、Qに合格する確率は0.6である。　PとQのどちらか一方だけに合格する確率はいくらか。", "opts": ["0.12", "0.18", "0.28", "0.30", "0.42", "0.46", "0.54", "0.58", "0.88"], "ans": 5, "exp": ["Pだけ：0.7×(1－0.6)＝0.28。", "Qだけ：(1－0.7)×0.6＝0.18。", "0.28＋0.18＝0.46。"], "hint": "場合ごとに確率をかけて、足す（〜だけ・どちらか一方・先に2勝）"}, {"q": "10本のうち3本が当たりのくじがある。A、Bの順に1本ずつ引く。引いたくじはもとに戻さない。　Bだけが当たりを引く確率はいくらか。", "opts": ["1/15", "1/10", "1/5", "7/30", "21/100", "3/10", "1/3", "7/15", "7/10"], "ans": 3, "exp": ["A（はずれ）：7/10。", "B（当たり）：残り9本中3本 → 3/9。", "7/10×3/9＝21/90＝7/30。"], "hint": "確率をかける：順に起こる・確率が小数で書いてある"}, {"q": "赤玉3個、白玉2個、青玉1個が入った袋から、同時に2個を取り出す。　2個が同じ色である確率はいくらか。", "opts": ["1/15", "2/15", "1/5", "4/15", "1/3", "2/5", "7/15", "8/15", "3/5"], "ans": 3, "exp": ["全部：6C2＝15通り。", "2個とも赤：3C2＝3通り、2個とも白：2C2＝1通り → 4通り。", "4/15。"], "hint": "数えて割る：組で数える（C÷C）"}, {"q": "大小2つのサイコロを同時に振る。　出た目の積が偶数になる確率はいくらか。", "opts": ["1/4", "1/3", "5/12", "1/2", "7/12", "2/3", "3/4", "5/6", "8/9"], "ans": 6, "exp": ["2つとも奇数：3/6×3/6＝1/4。", "1－1/4＝3/4。"], "hint": "1から引く：少なくとも〜"}, {"q": "AとBが試合をくり返し、先に2勝したほうを優勝とする。1試合でAが勝つ確率は0.6で、引き分けはない。　Aが優勝する確率はいくらか（必要なときは、最後に小数点以下第3位を四捨五入すること）。", "opts": ["0.36", "0.43", "0.50", "0.58", "0.60", "0.65", "0.72", "0.78", "0.84"], "ans": 5, "exp": ["AA：0.6×0.6＝0.36。", "ABA：0.6×0.4×0.6＝0.144、BAA：0.4×0.6×0.6＝0.144。", "0.36＋0.144＋0.144＝0.648 → 0.65。", "3試合目まで行くときは「最後がAの勝ち」になる並びだけ数える（AAB は2試合で決まるので数えない）。"], "hint": "場合ごとに確率をかけて、足す（〜だけ・どちらか一方・先に2勝）"}, {"q": "サイコロを2回振る。　2回目に初めて6の目が出る確率はいくらか。", "opts": ["1/36", "1/18", "1/12", "1/9", "5/36", "1/6", "11/36", "5/18", "1/3"], "ans": 4, "exp": ["1回目：6以外 5/6。", "2回目：6 1/6。", "5/6×1/6＝5/36。"], "hint": "確率をかける：順に起こる・確率が小数で書いてある"}, {"q": "A、B、Cの3人が、じゃんけんを1回する。　あいこになる確率はいくらか。", "opts": ["1/27", "1/9", "2/9", "1/3", "4/9", "5/9", "2/3", "7/9", "8/9"], "ans": 3, "exp": ["全員同じ手：グー・チョキ・パーの3通り。", "3人とも別の手：3×2×1＝6通り。", "(3＋6)/27＝9/27＝1/3。"], "hint": "数えて割る：表や書き出しで全部数える"}, {"q": "赤玉4個と白玉3個が入った袋から、同時に3個を取り出す。少なくとも1個は白玉である確率はいくらか。", "opts": ["4/35", "12/35", "18/35", "4/7", "22/35", "27/35", "29/35", "31/35", "34/35"], "ans": 7, "exp": ["3個とも赤：4C3÷7C3＝4/35。", "1－4/35＝31/35。"], "hint": "1から引く：少なくとも〜"}, {"q": "当たる確率が0.4のくじを3回引く（引いたくじは毎回戻す）。ちょうど2回当たる確率はいくらか（必要なときは、最後に小数点以下第3位を四捨五入すること）。", "opts": ["0.06", "0.10", "0.16", "0.24", "0.29", "0.35", "0.43", "0.48", "0.64"], "ans": 4, "exp": ["当たりが2回になる並び：○○×・○×○・×○○ の3通り。", "1つの並びの確率：0.4×0.4×0.6＝0.096。", "0.096×3＝0.288 → 0.29。"], "hint": "場合ごとに確率をかけて、足す"}, {"q": "赤玉2個と白玉3個が入った袋から、1個ずつ2回取り出す（取り出した玉は戻さない）。2回目に赤玉が出る確率はいくらか。", "opts": ["1/10", "1/5", "3/10", "2/5", "1/2", "3/5", "7/10", "4/5", "9/10"], "ans": 3, "exp": ["赤→赤：2/5×1/4＝1/10。", "白→赤：3/5×2/4＝3/10。", "1/10＋3/10＝4/10＝2/5。", "1回目に何が出たかで場合が分かれるので、分けて足す。結局、1回目に引くのと同じ確率になる。"], "hint": "場合ごとに確率をかけて、足す"}, {"q": "ある人が3つの問題に正解する確率は、それぞれ0.5、0.6、0.8である。少なくとも1問正解する確率はいくらか。", "opts": ["0.04", "0.24", "0.40", "0.60", "0.76", "0.84", "0.90", "0.94", "0.96"], "ans": 8, "exp": ["3問とも不正解：0.5×0.4×0.2＝0.04。", "1－0.04＝0.96。"], "hint": "1から引く：少なくとも〜"}]};
+const SOLVE_SETS={P:{name:"順列・組合せ（"+SOLVE.P.length+"問）",q:SOLVE.P},K:{name:"確率（"+SOLVE.K.length+"問）",q:SOLVE.K}};
+if(/github\.io$/.test(location.hostname)){ document.getElementById("l-index").hidden=false; const g=document.getElementById("l-guide"); g.href="guide.html"; g.removeAttribute("target"); }
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function setup(tabId,quizId,scId,againId,sets,render,check){
+  let cur=Object.keys(sets)[0], st={got:0,done:0};
+  const tabs=document.getElementById(tabId), qz=document.getElementById(quizId), sc=document.getElementById(scId);
+  const drawTabs=()=>{ tabs.innerHTML=Object.entries(sets).map(([k,v])=>'<button type="button" data-k="'+k+'"'+(k===cur?' class="on"':'')+'>'+esc(v.name)+(v.opts?'（'+v.q.length+'問）':'')+'</button>').join(""); };
+  const draw=sh=>{ st={got:0,done:0}; sc.textContent=""; const order=sets[cur].q.map((_,i)=>i); if(sh) shuf(order); qz.innerHTML=order.map((qi,n)=>render(sets[cur],qi,n)).join(""); };
+  tabs.addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; cur=b.dataset.k; drawTabs(); draw(false);});
+  document.getElementById(againId).addEventListener("click",()=>{ draw(true); qz.closest("section").scrollIntoView(); });
+  qz.addEventListener("click",e=>{
+    const h=e.target.closest(".hintb"); if(h){ h.nextElementSibling.style.display="block"; h.remove(); return; }
+    const b=e.target.closest(".opts button"); if(!b) return;
+    const item=b.closest(".item"); if(item.dataset.done) return;
+    const S=sets[cur], i=+item.dataset.i, j=+b.dataset.j, r=check(S,i), ok=j===r.ans;
+    item.dataset.done="1"; st.done++; if(ok) st.got++;
+    item.querySelectorAll(".opts button").forEach((x,k)=>{ if(k===r.ans) x.classList.add("right"); else if(k===j) x.classList.add("wrong"); });
+    const fb=item.querySelector(".fb"); fb.style.display="block";
+    fb.innerHTML=(ok?'<b style="color:var(--ok)">正解！</b>':'<b style="color:var(--ng)">ちがいます。正解は「'+esc(r.label)+'」</b>')+r.exp;
+    const n=S.q.length; sc.textContent=st.done+"問中 "+st.got+"問正解"+(st.done===n?(st.got>=Math.ceil(n*0.8)?"　バッチリです！":"　まちがえた問題は、図解ガイドの⑥チャートでたどってみてください。"):"");
+  });
+  drawTabs(); draw(false);
+}
+setup("t1","q1","sc1","a1",JUDGE,
+  (S,qi,n)=>'<div class="item" data-i="'+qi+'"><div class="qt">Q'+(n+1)+'. '+esc(S.q[qi][0])+'</div><div class="opts">'+S.opts.map((o,j)=>'<button type="button" data-j="'+j+'">'+esc(o)+'</button>').join("")+'</div><div class="fb"></div></div>',
+  (S,i)=>({ans:S.q[i][1],label:S.opts[S.q[i][1]],exp:'<br>'+esc(S.q[i][2])}));
+setup("t2","q2","sc2","a2",SOLVE_SETS,
+  (S,qi,n)=>{const q=S.q[qi],o=q.opts.concat([J10]); return '<div class="item" data-i="'+qi+'"><div class="qt">Q'+(n+1)+'. '+esc(q.q)+'</div><div class="opts">'+o.map((x,j)=>'<button type="button" data-j="'+j+'"><b>'+String.fromCharCode(65+j)+'</b>'+esc(x)+'</button>').join("")+'</div><button type="button" class="hintb">ヒント：どの道具？</button><div class="hint">'+esc(q.hint)+'</div><div class="fb"></div></div>';},
+  (S,i)=>{const q=S.q[i]; return {ans:q.ans,label:String.fromCharCode(65+q.ans)+" "+q.opts[q.ans],exp:'<ul>'+q.exp.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><div class="small">使う道具：'+esc(q.hint)+'</div>'};});
+</script>
+</body>
+</html>

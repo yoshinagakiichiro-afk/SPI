@@ -75,16 +75,13 @@ svg{display:block;max-width:100%;height:auto}
 table.t{border-collapse:collapse;width:100%;font-size:.88rem;margin:8px 0}
 table.t th,table.t td{border:1px solid var(--rule);padding:6px 6px;text-align:left;vertical-align:top}
 table.t th{background:#f1f2ef}
-.qtabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.qtabs button,.qshuf{font:inherit;font-size:.88rem;padding:7px 11px;border-radius:999px;border:1px solid var(--rule);background:#fff;cursor:pointer;color:var(--ink)}
-.qtabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.small{font-size:.88rem;color:#555}
+.drill{margin-top:14px;font-weight:700}.drill a{color:var(--accent)}
 .quiz .item{border:1px solid var(--rule);border-radius:12px;padding:12px;margin:10px 0;background:#fbfbf9}
 .quiz .qt{font-weight:700;margin-bottom:8px}
 .quiz .opts{display:flex;flex-wrap:wrap;gap:6px}
 .quiz button.right{background:var(--c-soft);border-color:var(--c);color:var(--c);font-weight:700}
 .quiz button.wrong{background:#f7e1e1;border-color:var(--ng);color:var(--ng)}
-.quiz .fb{margin-top:8px;font-size:.92rem;display:none}
+.quiz .fb{margin-top:8px;font-size:.92rem;display:none;background:none}
 .score{font-weight:700;margin-top:8px}
 .mantra{background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px;margin:12px 0}
 .mantra ol{margin:6px 0 0;padding-left:1.3em}
@@ -99,7 +96,7 @@ table.t th{background:#f1f2ef}
 </header>
 
 <nav class="toc" aria-label="目次">
-  <a href="#s1">①3つの関係</a><a href="#s2">②順列と組合せ</a><a href="#s3">③公式の意味</a><a href="#s4">④使わないとき</a><a href="#s5">⑤確率</a><a href="#s6">⑥迷ったら</a><a href="#s7">⑦ミスした問題</a><a href="#s8">⑧練習</a>
+  <a href="#s1">①3つの関係</a><a href="#s2">②順列と組合せ</a><a href="#s3">③公式の意味</a><a href="#s4">④使わないとき</a><a href="#s5">⑤確率</a><a href="#s6">⑥迷ったら</a><a href="#s7">⑦ミスした問題</a><a href="#s8">⑧練習</a><a id="drill-nav" href="https://claude.ai/artifact/V9cKMBpNiRG6Gay9HJfWj5" target="_blank" rel="noopener">練習ドリル →</a>
 </nav>
 
 <!-- ① -->
@@ -274,17 +271,15 @@ table.t th{background:#f1f2ef}
 <!-- ⑧ -->
 <section id="s8">
   <h2><span class="step">8</span>練習：計算しないで「どれを使うか」だけ選ぶ</h2>
-  <p>答えを出す必要はありません。<b>道具を選ぶ練習</b>です。答え合わせのあとに、式と答えも出ます。</p>
-  <p class="small">レベルを選んでください。「基本」→「段階4」→「段階5」の順がおすすめです。段階が上がると選択肢も増えます。</p>
-  <div class="qtabs" id="qtabs"></div>
+  <p>答えを出す必要はありません。<b>道具を選ぶ練習</b>です。</p>
   <div class="quiz" id="quiz"></div>
-  <p><button type="button" class="qshuf" id="qshuf">順番を入れかえてもう一度</button></p>
   <div class="score" id="score"></div>
+  <p class="drill">もっと練習する → <a id="drill-link" href="https://claude.ai/artifact/V9cKMBpNiRG6Gay9HJfWj5" target="_blank" rel="noopener">練習ドリル</a>（段階4の見分け／段階5を解いてみる）</p>
 </section>
 </main>
 
 <script>
-if(/github\.io$/.test(location.hostname)) document.getElementById("backlink").hidden=false;
+if(/github\.io$/.test(location.hostname)){ document.getElementById("backlink").hidden=false; ["drill-link","drill-nav"].forEach(id=>{const a=document.getElementById(id); a.href="practice.html"; a.removeAttribute("target");}); }
 /* ---------- ② 順列と組合せの切り替え ---------- */
 const P={A:"fa",B:"fb",C:"fc",D:"fd",E:"fe"};
 function face(n){ return '<span class="face '+P[n]+'">'+n+'</span>'; }
@@ -372,8 +367,8 @@ fl.addEventListener("click",e=>{
 renderFlow("start");
 
 /* ---------- ⑧ 練習 ---------- */
-const SETS={
- basic:{name:"基本",opts:["順列 P","組合せ C","かけ算だけ","書き出す・かたまり等"],q:[
+const OPT=["順列 P","組合せ C","かけ算だけ","書き出す・かたまり等"];
+const Q=[
   ["10人の中から、リレーの第1走者・第2走者・第3走者を選ぶ。",0,"走る順番（役割）がちがう → 入れ替えると別物。10P3＝10×9×8"],
   ["10人の中から、掃除当番を3人選ぶ。",1,"当番に役割の区別はない → 10C3"],
   ["サイコロを3回振る。目の出方は全部で何通り？",2,"同じ目が何回出てもいい → 6×6×6"],
@@ -383,78 +378,20 @@ const SETS={
   ["A〜Eの5人が一列に並ぶとき、AとBが隣り合う並び方。",3,"AとBをひとかたまりにして4つを並べ、AB/BAの2通りをかける → 4!×2"],
   ["0〜9の数字で4けたの暗証番号をつくる（同じ数字を何度使ってもよい）。",2,"同じ数字OK → 10×10×10×10"],
   ["大小2つのサイコロで、出た目の和が5になる場合は何通り？",3,"少ないので書き出す → (1,4)(2,3)(3,2)(4,1) の4通り"],
-  ["8人を、4人ずつ部屋Aと部屋Bに分ける。",1,"部屋Aに入る4人を選べば残りは自動でB → 8C4"]]},
- p4:{name:"順列・組合せ 段階4",opts:["P（順番・役割あり）","C（選ぶだけ）","かけ算だけ（減らない）","かたまり（隣り合う）","全体から引く（〜でない・少なくとも）","PとCを分けてかける"],q:[
-  ["9人の中から、議長と書記を1人ずつ選ぶ。",0,"議長と書記は役割がちがう → 9×8＝72通り"],
-  ["9人の中から、委員を2人選ぶ。",1,"委員2人に区別なし → (9×8)÷(2×1)＝36通り。1つ上の問題のちょうど半分"],
-  ["A、B、C、Dの4人が一列に並ぶとき、AとBが隣り合う並び方。",3,"ABを1人とみて3人を並べる 3×2×1＝6、中のAB/BAで×2 → 12通り"],
-  ["3人が、5つの部活からそれぞれ1つずつ選んで入る（同じ部活に入ってもよい）。",2,"同じ部活OK → 毎回5通りのまま → 5×5×5＝125通り"],
-  ["男子6人・女子4人から、男子2人と女子1人を選ぶ。",1,"男子から選ぶC × 女子から選ぶC → 6C2×4C1＝15×4＝60通り"],
-  ["女子3人を含む8人から3人選ぶとき、女子が少なくとも1人入る選び方。",4,"全体 8C3＝56 から、男子だけ 5C3＝10 を引く → 46通り"],
-  ["7人の中から、班長を1人と、役割のない班員を3人選ぶ。",5,"班長7通り × 残り6人から班員 6C3＝20 → 140通り"],
-  ["1〜6の数字カード（各1枚）から2枚使って、2けたの数をつくる。",0,"12と21は別の数 → 6×5＝30通り"],
-  ["○×で答える問題が5問ある。答え方は全部で何通り？",2,"どの問題も○か×の2通りで減らない → 2×2×2×2×2＝32通り"],
-  ["6人の中から、リレーの第1〜第4走者を選ぶ。",0,"走る順番がある → 6×5×4×3＝360通り"],
-  ["5種類のケーキから、ちがう種類を3つ選んで箱に入れる。",1,"箱の中に順番はない → 5C3＝10通り"],
-  ["A、Bを含む6人から3人選ぶとき、AとBが2人とも選ばれることはない選び方。",4,"全体 6C3＝20 から、AとBが両方入る（残り1人を4人から）4通りを引く → 16通り"]]},
- p5:{name:"順列・組合せ 段階5",opts:["P（条件のある所から先に決める）","C（選ぶだけ）","全体から引く","円に並べる（1人固定）","同じものを含む（並べて割る）","仕切りを入れる（同じ種類を何個でも）","組に分ける（区別なしなら割る）"],q:[
-  ["6人が円いテーブルに座る（回して同じなら同じ座り方）。",3,"1人を固定して残り5人を並べる → 5×4×3×2×1＝120通り"],
-  ["1、1、2、2、2の5枚のカードを並べて5けたの数をつくる。",4,"5!＝120 を、1どうしの2!と2どうしの3!で割る → 10通り"],
-  ["3種類のおにぎりから、合計4個を買う（買わない種類があってもよい）。",5,"○4個と仕切り2本を並べる → 6か所から仕切りの2か所を選ぶ 6C2＝15通り"],
-  ["8人を4人ずつ2つの組に分ける（組に名前はない）。",6,"8C4＝70 を、2組の入れ替え2で割る → 35通り。部屋A・Bなら70通りのまま（基本Q10）"],
-  ["7人が一列に並ぶとき、AとBが隣り合わない並び方。",2,"全体 7!＝5040 から、隣り合う 6!×2＝1440 を引く → 3600通り"],
-  ["0〜5の数字カード（各1枚）から3枚使って、3けたの数をつくる。",0,"百の位は0以外の5通りを先に → 5×5×4＝100通り"],
-  ["男子5人・女子2人が一列に並ぶとき、両端が女子になる並び方。",0,"両端に女子 2×1、真ん中に男子 5! → 2×120＝240通り"],
-  ["1〜5の数字カード（各1枚）を全部並べて5けたの数をつくるとき、一の位が奇数になるもの。",0,"一の位（1・3・5）を先に3通り → 残り4枚を並べる 4! → 72通り"],
-  ["10人を、3人・3人・4人の3つのグループに分ける（グループに名前はない）。",6,"4人組 10C4＝210、3人組 6C3＝20、残り3人 → 210×20＝4200。3人組どうしは区別がないので÷2 → 2100通り"],
-  ["赤玉2個と白玉3個（同じ色は区別しない）を一列に並べる。",4,"5!÷(2!×3!)＝10通り（5か所から赤の場所を選ぶ 5C2 と同じ）"],
-  ["5色のペンから3本選ぶ（同じ色を何本選んでもよい）。",5,"○3本と仕切り4本 → 7か所から仕切り4か所 7C4（＝7C3）＝35通り"],
-  ["A、Bを含む8人から3人選ぶとき、AとBの少なくとも一方が入る選び方。",2,"全体 8C3＝56 から、A・Bどちらも入らない 6C3＝20 を引く → 36通り"]]},
- k4:{name:"確率 段階4",opts:["Cで数えて割る（全部もCで）","表・書き出しで数えて割る","1から引く（少なくとも）","順番に起こる → かけ算","場合分けして足す"],q:[
-  ["大小2つのサイコロを振るとき、出た目の積が12になる確率。",1,"36通りの表で数える → (2,6)(3,4)(4,3)(6,2)の4通り → 4/36＝1/9"],
-  ["赤玉3個・白玉5個から同時に2個取り出すとき、2個とも白玉の確率。",0,"同時＝順番なし → 5C2÷8C2＝10/28＝5/14"],
-  ["10円玉を4回投げるとき、少なくとも1回は表が出る確率。",2,"「1回も表が出ない（全部裏）」1/16 を1から引く → 15/16"],
-  ["当たり2本・はずれ8本のくじを、A、Bの順に引く（戻さない）。2人とも当たる確率。",3,"A 2/10 → B 残り9本中1本 1/9 → 2/10×1/9＝1/45"],
-  ["ヒットを打つ確率が0.3の打者が、2打席続けてヒットを打つ確率。",3,"確率が小数 → そのままかける 0.3×0.3＝0.09"],
-  ["大小2つのサイコロを振るとき、2つが同じ目になる確率。",1,"表の対角線 (1,1)〜(6,6) の6通り → 6/36＝1/6"],
-  ["5人の中からくじで2人を選ぶとき、AとBの2人が選ばれる確率。",0,"全部 5C2＝10、当てはまるのは1通り → 1/10"],
-  ["A、B、Cの3人がじゃんけんを1回するとき、Aだけが勝つ確率。",1,"全部 3×3×3＝27。Aだけ勝つのはAがグー・チョキ・パーで勝つ3通り → 3/27＝1/9"],
-  ["サイコロを3回振るとき、少なくとも1回は偶数の目が出る確率。",2,"「3回とも奇数」1/2×1/2×1/2＝1/8 を1から引く → 7/8"],
-  ["女子4人を含む10人から2人選ぶとき、2人とも女子の確率。",0,"4C2÷10C2＝6/45＝2/15"]]},
- k5:{name:"確率 段階5",opts:["Cで数えて割る（全部もCで）","表・書き出しで数えて割る","1から引く（少なくとも）","順番に起こる → かけ算","場合分けして足す"],q:[
-  ["試験Pに合格する確率0.8、試験Qに合格する確率0.5。どちらか一方だけ合格する確率。",4,"Pだけ 0.8×0.5＝0.4、Qだけ 0.2×0.5＝0.1 → 足して0.5"],
-  ["赤玉4個・白玉3個から同時に3個取り出すとき、少なくとも1個は白玉の確率。",2,"「3個とも赤」4C3÷7C3＝4/35 を1から引く → 31/35"],
-  ["当たる確率0.2のくじを2回引く（毎回戻す）。1回目が当たり、2回目がはずれる確率。",3,"0.2×0.8＝0.16"],
-  ["大小2つのサイコロを振るとき、出た目の和が4以下になる確率。",1,"和2・3・4 を書き出す → 1＋2＋3＝6通り → 6/36＝1/6"],
-  ["先に2勝したほうが優勝。1試合でAが勝つ確率は0.7（引き分けなし）。Aが優勝する確率。",4,"AA・ABA・BAA の3つ → 0.49＋0.147＋0.147＝0.784"],
-  ["当たる確率0.4のくじを3回引く（毎回戻す）。ちょうど2回当たる確率。",4,"当たりの2回がどこか（○○×・○×○・×○○）の3通り → 0.4×0.4×0.6×3＝0.288"],
-  ["男子5人・女子3人から3人選ぶとき、男子2人・女子1人になる確率。",0,"5C2×3C1＝30、全部 8C3＝56 → 30/56＝15/28"],
-  ["3つの問題に正解する確率がそれぞれ0.5、0.6、0.8。少なくとも1問正解する確率。",2,"全部まちがえる 0.5×0.4×0.2＝0.04 を1から引く → 0.96"],
-  ["赤玉2個・白玉3個から1個ずつ2回取り出す（戻さない）。2回目が赤玉である確率。",4,"赤→赤 2/5×1/4＋白→赤 3/5×2/4 → 1/10＋3/10＝2/5"],
-  ["的に当てる確率がAは0.6、Bは0.5。2人が1回ずつ撃つとき、2人ともはずす確率。",3,"はずす確率どうしをかける 0.4×0.5＝0.2"]]}
-};
-const qz=document.getElementById("quiz"), tabs=document.getElementById("qtabs"), sc=document.getElementById("score");
-let cur="basic", order=[], got=0, done=0;
-function drawTabs(){ tabs.innerHTML=Object.entries(SETS).map(([k,v])=>'<button type="button" data-k="'+k+'"'+(k===cur?' class="on"':'')+'>'+v.name+'（'+v.q.length+'問）</button>').join(""); }
-function drawQuiz(shuffle){
-  const S=SETS[cur]; got=0; done=0; sc.textContent="";
-  order=S.q.map((_,i)=>i); if(shuffle) for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
-  qz.innerHTML=order.map((qi,n)=>'<div class="item" data-i="'+qi+'"><div class="qt">Q'+(n+1)+'. '+S.q[qi][0]+'</div><div class="opts">'+S.opts.map((o,j)=>'<button type="button" data-j="'+j+'">'+o+'</button>').join("")+'</div><div class="fb"></div></div>').join("");
-}
-tabs.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; cur=b.dataset.k; drawTabs(); drawQuiz(false); });
-document.getElementById("qshuf").addEventListener("click",()=>{ drawQuiz(true); document.getElementById("s8").scrollIntoView(); });
+  ["8人を、4人ずつ部屋Aと部屋Bに分ける。",1,"部屋Aに入る4人を選べば残りは自動でB → 8C4"]
+];
+const qz=document.getElementById("quiz"); let got=0, done=0;
+qz.innerHTML=Q.map((q,i)=>'<div class="item" data-i="'+i+'"><div class="qt">Q'+(i+1)+'. '+q[0]+'</div><div class="opts">'+OPT.map((o,j)=>'<button type="button" data-j="'+j+'">'+o+'</button>').join("")+'</div><div class="fb"></div></div>').join("");
 qz.addEventListener("click",e=>{
-  const b=e.target.closest(".opts button"); if(!b) return;
-  const S=SETS[cur], item=b.closest(".item"); if(item.dataset.done) return;
-  const i=+item.dataset.i, j=+b.dataset.j, ans=S.q[i][1], ok=j===ans;
+  const b=e.target.closest("button"); if(!b) return;
+  const item=b.closest(".item"); if(item.dataset.done) return;
+  const i=+item.dataset.i, j=+b.dataset.j, ok=j===Q[i][1];
   item.dataset.done="1"; done++; if(ok) got++;
-  item.querySelectorAll(".opts button").forEach((x,k)=>{ if(k===ans) x.classList.add("right"); else if(k===j) x.classList.add("wrong"); });
+  item.querySelectorAll("button").forEach((x,k)=>{ if(k===Q[i][1]) x.classList.add("right"); else if(k===j) x.classList.add("wrong"); });
   const fb=item.querySelector(".fb"); fb.style.display="block";
-  fb.innerHTML=(ok?'<b style="color:var(--ok)">正解！</b> ':'<b style="color:var(--ng)">ちがいます。正解は「'+S.opts[ans]+'」</b><br>')+S.q[i][2];
-  const n=S.q.length;
-  sc.textContent=done+"問中 "+got+"問正解"+(done===n?(got>=Math.ceil(n*0.8)?"　バッチリです！次のレベルへ進めます。":"　まちがえた問題は、⑥のチャートでもう一度たどってみてください。"):"");
+  fb.innerHTML=(ok?'<b style="color:var(--ok)">正解！</b> ':'<b style="color:var(--ng)">ちがいます。</b> ')+Q[i][2];
+  document.getElementById("score").textContent=done+"問中 "+got+"問正解"+(done===Q.length?(got>=8?"　バッチリです！":"　まちがえた問題は、⑥のチャートでもう一度たどってみてください。"):"");
 });
-drawTabs(); drawQuiz(false);
 </script>
 </body>
 </html>

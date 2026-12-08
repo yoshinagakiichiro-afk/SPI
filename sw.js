@@ -1,8 +1,8 @@
 /* SPI問題集のオフライン用サービスワーカー
    - ページ本体はネットにつながるときは最新を取りに行き、つながらないときは保存版を使う
    - アイコンなどは保存版を優先、フォントは使いながら保存する */
-const VERSION = "spi-v3";
-const CORE = ["./", "index.html", "guide.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const VERSION = "spi-v4";
+const CORE = ["./", "index.html", "guide.html", "practice.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
