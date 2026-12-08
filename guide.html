@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>順列・組合せ・確率 図解ガイド</title>
+<meta name="theme-color" content="#f6f7f4">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --paper:#f6f7f4; --card:#ffffff; --ink:#1d2421; --sub:#5b6661; --rule:#d9ddd8;
+  --accent:#1f5f8b; --accent-soft:#e3eef6;
+  --p:#1f5f8b; --p-soft:#e3eef6;      /* 順列 */
+  --c:#2f7d4f; --c-soft:#e2f2e8;      /* 組合せ */
+  --k:#b5591f; --k-soft:#fbeadf;      /* 確率 */
+  --m:#7a4fa0; --m-soft:#efe6f7;      /* かけ算 */
+  --ok:#2f7d4f; --ng:#b33a3a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Sans","BIZ UDPGothic","Yu Gothic",system-ui,sans-serif;font-size:16px;line-height:1.8}
+main{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+header.top{padding:8px 0 4px}
+h1{font-size:1.45rem;line-height:1.4;margin:6px 0 4px}
+.lead{color:var(--sub);margin:0 0 8px}
+.back{display:inline-block;font-size:.9rem;color:var(--accent);text-decoration:none;margin-bottom:4px}
+nav.toc{display:flex;gap:6px;overflow-x:auto;padding:8px 0 12px;position:sticky;top:0;background:var(--paper);z-index:3;border-bottom:1px solid var(--rule)}
+nav.toc a{flex:0 0 auto;font-size:.82rem;padding:4px 10px;border:1px solid var(--rule);border-radius:999px;color:var(--ink);text-decoration:none;background:var(--card)}
+section{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px 16px;margin:16px 0}
+section h2{font-size:1.15rem;margin:0 0 10px;line-height:1.5}
+.step{display:inline-block;font-size:.75rem;font-weight:700;color:#fff;background:var(--ink);border-radius:999px;padding:1px 9px;margin-right:6px;vertical-align:2px}
+p{margin:8px 0}
+.big{font-size:1.1rem;font-weight:700}
+.tag{display:inline-block;font-weight:700;padding:0 8px;border-radius:6px;font-size:.92rem}
+.tp{background:var(--p-soft);color:var(--p)} .tc{background:var(--c-soft);color:var(--c)} .tk{background:var(--k-soft);color:var(--k)} .tm{background:var(--m-soft);color:var(--m)}
+.box{border-radius:10px;padding:10px 12px;margin:10px 0}
+.box.p{background:var(--p-soft)} .box.c{background:var(--c-soft)} .box.k{background:var(--k-soft)} .box.m{background:var(--m-soft)} .box.g{background:#f1f2ef}
+.key{border:2px solid var(--ink);border-radius:12px;padding:12px;text-align:center;font-weight:700;font-size:1.15rem;margin:12px 0;background:#fffdf5}
+.three{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:600px){.three{grid-template-columns:1fr 1fr 1fr}}
+.three .box h3{margin:0 0 4px;font-size:1rem}
+.three .box ul{margin:4px 0 0;padding-left:1.1em;font-size:.92rem}
+svg{display:block;max-width:100%;height:auto}
+.seg{display:flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin:10px 0}
+.seg button{flex:1;padding:10px 6px;border:0;background:#fff;font:inherit;font-size:.92rem;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff;font-weight:700}
+.pairs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.pair{display:flex;align-items:center;gap:4px;padding:6px 8px;border-radius:10px;border:1px solid var(--rule);background:#fff}
+.pair .lab{font-size:.7rem;color:var(--sub);display:block;text-align:center;line-height:1.2}
+.pp{display:flex;flex-direction:column;align-items:center}
+.face{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:1rem}
+.fa{background:#d2643c}.fb{background:#3c7fd2}.fc{background:#3ca46a}.fd{background:#9a5ec2}.fe{background:#c29a2e}
+.grp{border:2px dashed var(--c);border-radius:12px;padding:6px 8px;display:flex;gap:4px;align-items:center;background:var(--c-soft)}
+.note{font-size:.85rem;color:var(--sub)}
+.formula{font-family:"SF Mono",Menlo,monospace;font-weight:700;font-size:1.05rem;background:#f1f2ef;border-radius:8px;padding:2px 8px}
+.calc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.calc label{font-size:.92rem}
+.calc select{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--rule);background:#fff}
+.seats{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.seat{min-width:54px;border:2px solid var(--p);border-radius:10px;text-align:center;padding:4px 6px;background:#fff}
+.seat .n{font-size:1.3rem;font-weight:800;color:var(--p);line-height:1.2}
+.seat .s{font-size:.7rem;color:var(--sub)}
+.times{font-weight:800;color:var(--sub)}
+.res{font-weight:800;font-size:1.15rem}
+.flow{border:1px solid var(--rule);border-radius:12px;padding:12px;background:#fbfbf9}
+.flow .q{font-weight:700;margin-bottom:8px}
+.flow .opts{display:flex;flex-wrap:wrap;gap:8px}
+.flow button,.quiz button{font:inherit;font-size:.92rem;padding:8px 12px;border-radius:10px;border:1px solid var(--rule);background:#fff;cursor:pointer;color:var(--ink)}
+.flow .path{font-size:.82rem;color:var(--sub);margin-bottom:6px}
+.flow .ans{border-radius:10px;padding:10px 12px;margin-top:6px}
+.dice{display:grid;grid-template-columns:28px repeat(6,1fr);gap:3px;max-width:340px;margin:8px 0}
+.dice div{text-align:center;font-size:.8rem;padding:4px 0;border-radius:5px;background:#f1f2ef}
+.dice .h{background:none;font-weight:700;color:var(--sub)}
+.dice .hit{background:var(--k);color:#fff;font-weight:700}
+table.t{border-collapse:collapse;width:100%;font-size:.88rem;margin:8px 0}
+table.t th,table.t td{border:1px solid var(--rule);padding:6px 6px;text-align:left;vertical-align:top}
+table.t th{background:#f1f2ef}
+.quiz .item{border:1px solid var(--rule);border-radius:12px;padding:12px;margin:10px 0;background:#fbfbf9}
+.quiz .qt{font-weight:700;margin-bottom:8px}
+.quiz .opts{display:flex;flex-wrap:wrap;gap:6px}
+.quiz button.right{background:var(--c-soft);border-color:var(--c);color:var(--c);font-weight:700}
+.quiz button.wrong{background:#f7e1e1;border-color:var(--ng);color:var(--ng)}
+.quiz .fb{margin-top:8px;font-size:.92rem;display:none}
+.score{font-weight:700;margin-top:8px}
+.mantra{background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px;margin:12px 0}
+.mantra ol{margin:6px 0 0;padding-left:1.3em}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <a class="back" id="backlink" href="index.html" hidden>← 問題集にもどる</a>
+  <h1>順列・組合せ・確率<br>図解でわかるガイド</h1>
+  <p class="lead">「5P3？6C2？どっち？」で手が止まる人のためのページです。公式を覚える前に、まず「何を数えているのか」を絵で見ていきます。</p>
+</header>
+
+<nav class="toc" aria-label="目次">
+  <a href="#s1">①3つの関係</a><a href="#s2">②順列と組合せ</a><a href="#s3">③公式の意味</a><a href="#s4">④使わないとき</a><a href="#s5">⑤確率</a><a href="#s6">⑥迷ったら</a><a href="#s7">⑦ミスした問題</a><a href="#s8">⑧練習</a>
+</nav>
+
+<!-- ① -->
+<section id="s1">
+  <h2><span class="step">1</span>まず「3つの関係」を知る</h2>
+  <p>いちばん大事なのはこれです。<b>順列・組合せ・確率は、横に並んだ3兄弟ではありません。</b></p>
+  <svg viewBox="0 0 340 210" role="img" aria-label="確率の分数の上と下を、順列か組合せで数える図">
+    <rect x="20" y="10" width="300" height="190" rx="14" fill="#fbeadf" stroke="#b5591f" stroke-width="2"/>
+    <text x="170" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#b5591f">確率 ＝ 分数</text>
+    <rect x="70" y="52" width="200" height="44" rx="10" fill="#fff" stroke="#b5591f"/>
+    <text x="170" y="80" text-anchor="middle" font-size="14" fill="#1d2421">当てはまる場合の数</text>
+    <line x1="60" y1="108" x2="280" y2="108" stroke="#1d2421" stroke-width="3"/>
+    <rect x="70" y="120" width="200" height="44" rx="10" fill="#fff" stroke="#b5591f"/>
+    <text x="170" y="148" text-anchor="middle" font-size="14" fill="#1d2421">全部の場合の数</text>
+    <text x="170" y="188" text-anchor="middle" font-size="12" fill="#5b6661">↑ 上も下も「何通り？」を数えるだけ</text>
+  </svg>
+  <div class="three">
+    <div class="box p"><h3><span class="tag tp">順列 P</span></h3>「何通り？」を数える道具①<br><b>並べ替えたら別物</b>になるとき</div>
+    <div class="box c"><h3><span class="tag tc">組合せ C</span></h3>「何通り？」を数える道具②<br><b>並べ替えても同じ</b>なとき</div>
+    <div class="box k"><h3><span class="tag tk">確率</span></h3>「どのくらいの割合？」<br>数えた結果を<b>分数にしたもの</b></div>
+  </div>
+  <p>つまり、<b>確率の問題の中で、順列や組合せを使って数える</b>という関係です。確率は「数え方」ではなく「数えたあとの割り算」だと思ってください。</p>
+</section>
+
+<!-- ② -->
+<section id="s2">
+  <h2><span class="step">2</span>順列と組合せのちがいは「1つの質問」だけ</h2>
+  <div class="key">選んだものを入れ替えたら、別のものになる？</div>
+  <p>A・B・Cの3人から2人選ぶ場面で、ボタンを切り替えて比べてみてください。</p>
+  <div class="seg" role="tablist">
+    <button id="mode-p" class="on" type="button">部長と副部長を選ぶ</button>
+    <button id="mode-c" type="button">委員を2人選ぶ</button>
+  </div>
+  <div id="pc-view"></div>
+  <div class="three" style="margin-top:6px">
+    <div class="box p"><h3><span class="tag tp">順列になる言葉</span></h3><ul><li>部長・副部長・会計（役割がちがう）</li><li>1位・2位・3位</li><li>一列に並べる、並べ方</li><li>3けたの数をつくる</li></ul></div>
+    <div class="box c"><h3><span class="tag tc">組合せになる言葉</span></h3><ul><li>委員を〇人選ぶ（役割なし）</li><li>〇個取り出す、同時に引く</li><li>チーム・グループに分ける</li><li>三角形をつくる（点を選ぶ）</li></ul></div>
+    <div class="box g"><h3>見分けのコツ</h3>AとBを入れ替えて、<b>言い方が変わるか</b>を声に出してみる。<br>「部長A・副部長B」→「部長B・副部長A」は<b>別</b>。<br>「委員AとB」→「委員BとA」は<b>同じ</b>。</div>
+  </div>
+</section>
+
+<!-- ③ -->
+<section id="s3">
+  <h2><span class="step">3</span>5P3・6C2 の本当の意味</h2>
+  <p><span class="tag tp">順列 nPr</span> は「<b>r個のイスに、順番に人を座らせる</b>」イメージです。1つめのイスはn人から選べて、2つめは1人減って…と、<b>上から r 個かけ算</b>します。</p>
+  <p><span class="tag tc">組合せ nCr</span> は、その順列を「<b>同じメンバーの並べ替えの数（r!）</b>」で割ったものです。並べ替えた分だけ重複して数えているので、それを1つにまとめます。</p>
+  <div class="calc">
+    <label>全部で <select id="cn"></select> 人</label>
+    <label>そこから <select id="cr"></select> 人選ぶ</label>
+  </div>
+  <div id="calc-out"></div>
+  <div class="box g">
+    <b>覚え方</b><br>
+    <span class="formula">5P3</span>＝5から下へ<b>3個</b>かける＝5×4×3<br>
+    <span class="formula">6C2</span>＝<span style="display:inline-block;text-align:center;vertical-align:middle;line-height:1.3"><span style="border-bottom:2px solid;display:block">6×5</span><span>2×1</span></span>（上も下も<b>2個</b>ずつ）
+  </div>
+</section>
+
+<!-- ④ -->
+<section id="s4">
+  <h2><span class="step">4</span>P も C も使わないとき</h2>
+  <p>ここがいちばん混乱しやすいところです。<b>PとCが使えるのは「同じものを2回使えない」とき</b>だけです。</p>
+  <div class="box m">
+    <b><span class="tag tm">かけ算だけ</span> 同じものを何回でも使えるとき</b><br>
+    サイコロを2回（2個）振る → 1回目6通り × 2回目6通り＝<b>36通り</b><br>
+    硬貨を3回投げる → 2×2×2＝<b>8通り</b><br>
+    <span class="note">1回目に「3」が出ても、2回目にまた「3」が出られる。だから毎回の数が減らない。</span>
+  </div>
+  <svg viewBox="0 0 340 170" role="img" aria-label="硬貨を3回投げる樹形図。8通りのうち表2回裏1回は3通り">
+    <g font-size="12" text-anchor="middle">
+      <text x="30" y="88">スタート</text>
+      <line x1="55" y1="84" x2="110" y2="44" stroke="#5b6661"/><line x1="55" y1="84" x2="110" y2="124" stroke="#5b6661"/>
+      <text x="120" y="48">表</text><text x="120" y="128">裏</text>
+      <line x1="132" y1="44" x2="190" y2="24" stroke="#5b6661"/><line x1="132" y1="44" x2="190" y2="64" stroke="#5b6661"/>
+      <line x1="132" y1="124" x2="190" y2="104" stroke="#5b6661"/><line x1="132" y1="124" x2="190" y2="144" stroke="#5b6661"/>
+      <text x="200" y="28">表</text><text x="200" y="68">裏</text><text x="200" y="108">表</text><text x="200" y="148">裏</text>
+    </g>
+    <g font-size="11">
+      <text x="215" y="16">表 表表表</text><text x="215" y="34" fill="#b5591f" font-weight="700">裏 表表裏 ★</text>
+      <text x="215" y="56" fill="#b5591f" font-weight="700">表 表裏表 ★</text><text x="215" y="74">裏 表裏裏</text>
+      <text x="215" y="96" fill="#b5591f" font-weight="700">表 裏表表 ★</text><text x="215" y="114">裏 裏表裏</text>
+      <text x="215" y="136">表 裏裏表</text><text x="215" y="154">裏 裏裏裏</text>
+    </g>
+  </svg>
+  <p class="note">硬貨3回で「表2回・裏1回」は★の3通り。8通り中3通りなので確率は 3/8。</p>
+  <table class="t">
+    <tr><th>場面</th><th>使うもの</th><th>例</th></tr>
+    <tr><td>同じものをくり返し使える</td><td><span class="tag tm">かけ算</span></td><td>サイコロ・硬貨・暗証番号 6×6、2×2×2</td></tr>
+    <tr><td>全員を一列に並べる</td><td><span class="tag tp">n!</span>（nPn と同じ）</td><td>5人が並ぶ 5×4×3×2×1＝120</td></tr>
+    <tr><td>隣り合う</td><td>ひとかたまりにしてから並べる</td><td>PQ隣り合う：4!×2＝48（計18）</td></tr>
+    <tr><td>「少なくとも1つ」</td><td>全部 −「1つもない」</td><td>1−(2個とも赤)＝7/10（計21）</td></tr>
+    <tr><td>数が少ない</td><td>書き出したほうが早い</td><td>サイコロ2個で和が7 → 6通り（計20）</td></tr>
+  </table>
+</section>
+
+<!-- ⑤ -->
+<section id="s5">
+  <h2><span class="step">5</span>確率は「数えて割る」か「確率をかける」</h2>
+  <p>確率には解き方が2つあります。<b>どちらで解いても答えは同じ</b>です。</p>
+  <div class="box k">
+    <b>解き方A：数えて割る</b>　当てはまる数 ÷ 全部の数<br>
+    <b>解き方B：確率をかける</b>　「〜して、かつ〜」は<b>かけ算</b>、「〜または〜」は<b>足し算</b>
+  </div>
+  <p class="big">例：7本中3本が当たり。A、Bの順に引く（戻さない）。2人とも当たる確率は？</p>
+  <svg viewBox="0 0 340 140" role="img" aria-label="7本のくじのうち3本が当たり。1人目が当たりを引くと残り6本中2本が当たり">
+    <g>
+      <text x="10" y="22" font-size="12">Aが引く前（7本）</text>
+      <g transform="translate(10,30)">
+        <rect x="0" width="28" height="40" rx="5" fill="#b5591f"/><rect x="34" width="28" height="40" rx="5" fill="#b5591f"/><rect x="68" width="28" height="40" rx="5" fill="#b5591f"/>
+        <rect x="102" width="28" height="40" rx="5" fill="#d9ddd8"/><rect x="136" width="28" height="40" rx="5" fill="#d9ddd8"/><rect x="170" width="28" height="40" rx="5" fill="#d9ddd8"/><rect x="204" width="28" height="40" rx="5" fill="#d9ddd8"/>
+      </g>
+      <text x="250" y="56" font-size="13" font-weight="700" fill="#b5591f">当たり 3/7</text>
+      <text x="10" y="92" font-size="12">Aが当たりを引いたあと → 残り6本、当たり2本</text>
+      <text x="10" y="110" font-size="12">→ Bが当たる確率は 2/6</text>
+      <text x="10" y="132" font-size="13" font-weight="700">A：3/7 × B：2/6 ＝ 6/42 ＝ 1/7</text>
+    </g>
+  </svg>
+  <div class="box g">
+    <b>同じ問題を「数えて割る」で解くと</b><br>
+    全部：7本から2本の引き方 → 並べ替えても同じ組なので <span class="formula">7C2</span>＝21通り<br>
+    当てはまる：当たり3本から2本 → <span class="formula">3C2</span>＝3通り<br>
+    3/21＝<b>1/7</b>　　→ 解き方Bと同じ答え！
+  </div>
+  <p class="big">例：大小2つのサイコロ。和が7になる確率は？</p>
+  <div class="dice" id="dice"></div>
+  <p class="note">大と小は<b>別のサイコロ</b>なので、(1,6)と(6,1)は別に数えます。36マス中6マスで 6/36＝1/6。</p>
+</section>
+
+<!-- ⑥ -->
+<section id="s6">
+  <h2><span class="step">6</span>迷ったらこの順で考える</h2>
+  <p>ボタンを押していくと、何を使えばいいかが分かります。</p>
+  <div class="flow" id="flow"></div>
+  <div class="mantra">
+    <b>脳が止まりそうになったら、この3つだけ</b>
+    <ol>
+      <li>聞かれているのは「何通り？」か「確率？」か</li>
+      <li>同じものを2回使える？ → 使えるなら<b>かけ算</b></li>
+      <li>入れ替えたら別物？ → 別物なら<b>P</b>、同じなら<b>C</b></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ⑦ -->
+<section id="s7">
+  <h2><span class="step">7</span>これまでにミスした問題で確認</h2>
+  <table class="t">
+    <tr><th>問題</th><th>どれ？</th><th>考え方</th></tr>
+    <tr><td>計16 7人から3人選ぶ</td><td><span class="tag tc">C</span></td><td>役割なし → 7×6×5 で止めず ÷(3×2×1) → 35</td></tr>
+    <tr><td>計19 8人を4人ずつ部屋A・Bに</td><td><span class="tag tc">C</span></td><td>Aに入る4人を選べばBは自動 → 8C4＝70（8C2ではない）</td></tr>
+    <tr><td>計27(1) 部長・副部長・会計</td><td><span class="tag tp">P</span></td><td>役割がちがう → 8×7×6＝336</td></tr>
+    <tr><td>計27(2) 部長1人＋委員2人</td><td><span class="tag tp">P</span>と<span class="tag tc">C</span></td><td>部長8通り × 残り7人から委員 7C2＝21 → 168</td></tr>
+    <tr><td>計18 PとQが隣り合う</td><td>かたまり</td><td>PQを1人と見て4人を並べる 4!＝24、PQの順番×2 → 48</td></tr>
+    <tr><td>計20 サイコロ2個で和7</td><td>書き出し</td><td>36マスの表で6マス → 1/6</td></tr>
+    <tr><td>計21 赤3白2から2個</td><td><span class="tag tc">C</span>で割る</td><td>全部5C2＝10、赤2個 3C2＝3 → 3/10。少なくとも白1個＝1−3/10</td></tr>
+    <tr><td>計34 合格0.6と0.75</td><td>確率をかける</td><td>Pだけ0.6×0.25＋Qだけ0.4×0.75＝0.45</td></tr>
+    <tr><td>計62 くじ（戻さない）</td><td>確率をかける</td><td>3/7×2/6＝1/7（7C2で割っても同じ）</td></tr>
+  </table>
+</section>
+
+<!-- ⑧ -->
+<section id="s8">
+  <h2><span class="step">8</span>練習：計算しないで「どれを使うか」だけ選ぶ</h2>
+  <p>答えを出す必要はありません。<b>道具を選ぶ練習</b>です。</p>
+  <div class="quiz" id="quiz"></div>
+  <div class="score" id="score"></div>
+</section>
+</main>
+
+<script>
+if(/github\.io$/.test(location.hostname)) document.getElementById("backlink").hidden=false;
+/* ---------- ② 順列と組合せの切り替え ---------- */
+const P={A:"fa",B:"fb",C:"fc",D:"fd",E:"fe"};
+function face(n){ return '<span class="face '+P[n]+'">'+n+'</span>'; }
+function renderPC(mode){
+  const v=document.getElementById("pc-view");
+  document.getElementById("mode-p").classList.toggle("on",mode==="p");
+  document.getElementById("mode-c").classList.toggle("on",mode==="c");
+  if(mode==="p"){
+    const list=[["A","B"],["B","A"],["A","C"],["C","A"],["B","C"],["C","B"]];
+    v.innerHTML='<div class="box p"><b>部長・副部長は役割がちがう</b> → 入れ替えると<b>別の選び方</b></div>'+
+      '<div class="pairs">'+list.map(([x,y])=>'<div class="pair"><span class="pp">'+face(x)+'<span class="lab">部長</span></span><span class="pp">'+face(y)+'<span class="lab">副部長</span></span></div>').join("")+'</div>'+
+      '<p>全部で <b>6通り</b>。部長は3人から、副部長は残り2人から → <span class="formula">3×2＝6</span>（これが <span class="formula">3P2</span>）</p>';
+  } else {
+    const g=[["A","B"],["A","C"],["B","C"]];
+    v.innerHTML='<div class="box c"><b>委員2人は役割がない</b> → 「AとB」も「BとA」も<b>同じ2人</b></div>'+
+      '<div class="pairs">'+g.map(([x,y])=>'<div class="grp">'+face(x)+face(y)+'<span class="note" style="margin-left:6px">'+x+y+'と'+y+x+'は同じ</span></div>').join("")+'</div>'+
+      '<p>全部で <b>3通り</b>。順列の6通りでは、同じ2人を2回ずつ数えていた → <span class="formula">6÷2＝3</span>（これが <span class="formula">3C2</span>）</p>';
+  }
+}
+document.getElementById("mode-p").addEventListener("click",()=>renderPC("p"));
+document.getElementById("mode-c").addEventListener("click",()=>renderPC("c"));
+renderPC("p");
+
+/* ---------- ③ 計算の見える化 ---------- */
+const cn=document.getElementById("cn"), cr=document.getElementById("cr");
+for(let i=2;i<=10;i++) cn.add(new Option(i,i));
+cn.value="5";
+function fillR(){ const n=+cn.value, keep=+cr.value||2; cr.innerHTML=""; for(let i=1;i<=n;i++) cr.add(new Option(i,i)); cr.value=String(Math.min(keep,n)); }
+function fact(k){ let x=1; for(let i=2;i<=k;i++) x*=i; return x; }
+function renderCalc(){
+  const n=+cn.value, r=+cr.value;
+  let seats="", nums=[];
+  for(let i=0;i<r;i++){ nums.push(n-i); seats+=(i?'<span class="times">×</span>':'')+'<div class="seat"><div class="n">'+(n-i)+'</div><div class="s">'+(i+1)+'つめ</div></div>'; }
+  const perm=nums.reduce((a,b)=>a*b,1), f=fact(r), comb=perm/f;
+  const down=[]; for(let i=r;i>=1;i--) down.push(i);
+  document.getElementById("calc-out").innerHTML=
+    '<div class="box p"><b><span class="tag tp">順列 '+n+'P'+r+'</span> 役割・順番あり</b>'+
+    '<div class="seats">'+seats+'<span class="times">＝</span><span class="res">'+perm+'通り</span></div>'+
+    '<span class="note">1つめは'+n+'人から、2つめは1人減って…と、'+r+'個かける</span></div>'+
+    '<div class="box c"><b><span class="tag tc">組合せ '+n+'C'+r+'</span> 役割なし（選ぶだけ）</b><br>'+
+    '<span class="formula">'+nums.join("×")+'</span> ÷ <span class="formula">'+down.join("×")+'</span> ＝ '+perm+' ÷ '+f+' ＝ <span class="res">'+comb+'通り</span><br>'+
+    '<span class="note">同じ'+r+'人の並べ替えが '+down.join("×")+'＝'+f+'通りずつダブっているので、'+f+'で割る</span></div>';
+}
+cn.addEventListener("change",()=>{ fillR(); renderCalc(); });
+cr.addEventListener("change",renderCalc);
+fillR(); cr.value="3"; renderCalc();
+
+/* ---------- ⑤ サイコロ表 ---------- */
+(function(){
+  const g=document.getElementById("dice"); let h='<div class="h">大＼小</div>';
+  for(let j=1;j<=6;j++) h+='<div class="h">'+j+'</div>';
+  for(let i=1;i<=6;i++){ h+='<div class="h">'+i+'</div>'; for(let j=1;j<=6;j++) h+='<div class="'+(i+j===7?'hit':'')+'">'+(i+j)+'</div>'; }
+  g.innerHTML=h;
+})();
+
+/* ---------- ⑥ フローチャート ---------- */
+const FLOW={
+  start:{q:"問題で聞かれているのは？",o:[["「何通り？」","dup"],["「確率は？」","prob"]]},
+  prob:{q:"確率の解き方を選ぶ",o:[["出方を全部数えられそう","probA"],["1回目→2回目と順に起こる・確率が小数で書いてある","probB"]]},
+  probA:{a:'<b>数えて割る</b>：当てはまる数 ÷ 全部の数。上と下を数えるときは、もう一度「何通り？」のチャートに戻る。<br><span class="note">例：赤3白2から2個 → 全部5C2＝10、赤2個3C2＝3 → 3/10</span>',c:"k"},
+  probB:{a:'<b>確率をかける</b>：「〜して、かつ〜」はかけ算、「〜または〜」は足し算。戻さないくじは、2回目の分母・分子が1減る。<br><span class="note">例：3/7×2/6＝1/7　／　Pだけ0.6×0.25＋Qだけ0.4×0.75</span>',c:"k"},
+  dup:{q:"同じものを2回以上使える？（サイコロ・硬貨・同じ数字OKなど）",o:[["使える","mul"],["使えない","special"]]},
+  mul:{a:'<b>かけ算だけ</b>：毎回の通り数をかける。<br><span class="note">例：サイコロ2個 6×6＝36、硬貨3回 2×2×2＝8</span>',c:"m"},
+  special:{q:"「隣り合う」「少なくとも」などの条件がある？",o:[["隣り合う","adj"],["少なくとも","atleast"],["特になし","swap"]]},
+  adj:{a:'<b>ひとかたまりにする</b>：隣り合う人を1人と見て並べ、最後にかたまりの中の並べ方をかける。<br><span class="note">例：5人でPQ隣り合う 4!×2＝48</span>',c:"p"},
+  atleast:{a:'<b>全部 −「1つもない」</b>：「少なくとも」は逆から数えると楽。<br><span class="note">例：1−(2個とも赤の確率)</span>',c:"k"},
+  swap:{q:"選んだものを入れ替えたら、別物になる？（役割・順番がある？）",o:[["別物になる（部長と副部長、並べ方など）","perm"],["同じ（委員、取り出す、グループなど）","comb"],["役割ありとなしが混ざっている","mix"]]},
+  perm:{a:'<b>順列 nPr</b>：上から r 個かける。<br><span class="note">例：8人から部長・副部長・会計 8×7×6＝336</span>',c:"p"},
+  comb:{a:'<b>組合せ nCr</b>：上から r 個かけて、r×…×1 で割る。<br><span class="note">例：7人から3人 (7×6×5)÷(3×2×1)＝35</span>',c:"c"},
+  mix:{a:'<b>分けて計算してかける</b>：役割ありの部分はP（またはそのまま人数）、役割なしの部分はC。<br><span class="note">例：部長1人(8通り)×委員2人(7C2＝21)＝168</span>',c:"c"}
+};
+const fl=document.getElementById("flow"); let path=[];
+function renderFlow(k){
+  const n=FLOW[k];
+  let h=path.length?'<div class="path">'+path.join(" → ")+'</div>':'';
+  if(n.a){ h+='<div class="ans box '+n.c+'">'+n.a+'</div><div class="opts" style="margin-top:8px"><button type="button" data-restart>最初からやり直す</button></div>'; }
+  else { h+='<div class="q">'+n.q+'</div><div class="opts">'+n.o.map(o=>'<button type="button" data-go="'+o[1]+'" data-label="'+o[0]+'">'+o[0]+'</button>').join("")+'</div>'; }
+  fl.innerHTML=h;
+}
+fl.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.hasAttribute("data-restart")){ path=[]; renderFlow("start"); return; }
+  path.push(b.dataset.label); renderFlow(b.dataset.go);
+});
+renderFlow("start");
+
+/* ---------- ⑧ 練習 ---------- */
+const OPT=["順列 P","組合せ C","かけ算だけ","書き出す・かたまり等"];
+const Q=[
+  ["10人の中から、リレーの第1走者・第2走者・第3走者を選ぶ。",0,"走る順番（役割）がちがう → 入れ替えると別物。10P3＝10×9×8"],
+  ["10人の中から、掃除当番を3人選ぶ。",1,"当番に役割の区別はない → 10C3"],
+  ["サイコロを3回振る。目の出方は全部で何通り？",2,"同じ目が何回出てもいい → 6×6×6"],
+  ["1〜5の数字カード（各1枚）から3枚使って3けたの数をつくる。",0,"123と321は別の数 → 5P3＝60"],
+  ["袋の中の赤玉4個・白玉3個から、同時に2個取り出す。全部の取り出し方は？",1,"同時に取り出す＝順番なし → 7C2＝21"],
+  ["円周上の8個の点から3点を選んで三角形をつくる。",1,"同じ3点なら同じ三角形 → 8C3"],
+  ["A〜Eの5人が一列に並ぶとき、AとBが隣り合う並び方。",3,"AとBをひとかたまりにして4つを並べ、AB/BAの2通りをかける → 4!×2"],
+  ["0〜9の数字で4けたの暗証番号をつくる（同じ数字を何度使ってもよい）。",2,"同じ数字OK → 10×10×10×10"],
+  ["大小2つのサイコロで、出た目の和が5になる場合は何通り？",3,"少ないので書き出す → (1,4)(2,3)(3,2)(4,1) の4通り"],
+  ["8人を、4人ずつ部屋Aと部屋Bに分ける。",1,"部屋Aに入る4人を選べば残りは自動でB → 8C4"]
+];
+const qz=document.getElementById("quiz"); let got=0, done=0;
+qz.innerHTML=Q.map((q,i)=>'<div class="item" data-i="'+i+'"><div class="qt">Q'+(i+1)+'. '+q[0]+'</div><div class="opts">'+OPT.map((o,j)=>'<button type="button" data-j="'+j+'">'+o+'</button>').join("")+'</div><div class="fb"></div></div>').join("");
+qz.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  const item=b.closest(".item"); if(item.dataset.done) return;
+  const i=+item.dataset.i, j=+b.dataset.j, ok=j===Q[i][1];
+  item.dataset.done="1"; done++; if(ok) got++;
+  item.querySelectorAll("button").forEach((x,k)=>{ if(k===Q[i][1]) x.classList.add("right"); else if(k===j) x.classList.add("wrong"); });
+  const fb=item.querySelector(".fb"); fb.style.display="block";
+  fb.innerHTML=(ok?'<b style="color:var(--ok)">正解！</b> ':'<b style="color:var(--ng)">ちがいます。</b> ')+Q[i][2];
+  document.getElementById("score").textContent=done+"問中 "+got+"問正解"+(done===Q.length?(got>=8?"　バッチリです！":"　まちがえた問題は、⑥のチャートでもう一度たどってみてください。"):"");
+});
+</script>
+</body>
+</html>

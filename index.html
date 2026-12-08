@@ -171,6 +171,7 @@ select:disabled{opacity:.5}
 </header>
 
 <section id="start" aria-labelledby="start-h">
+  <p class="note" style="margin:0 0 12px">順列・組合せ・確率で迷ったら → <a id="guide-link" href="https://claude.ai/artifact/A3U5AAX8heUeTiwQFHZoBY" target="_blank" rel="noopener">図解ガイド</a></p>
   <div class="panel mock-panel">
     <h2>模擬テスト</h2>
     <p class="range">問題数と難易度のバランスを調整したセットです。押すとすぐに始まり、毎回ちがう問題がランダムに選ばれます。</p>
@@ -1825,6 +1826,7 @@ if("serviceWorker" in navigator && location.protocol==="https:" && /github\.io$/
   try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
 }
 
+if(/github\.io$/.test(location.hostname)){ const g=document.getElementById("guide-link"); g.href="guide.html"; g.removeAttribute("target"); }
 buildStart();
 </script>
 </body>
