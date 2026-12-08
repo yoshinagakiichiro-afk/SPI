@@ -209,6 +209,9 @@ select:disabled{opacity:.5}
         </select>
       </label>
     </div>
+    <div class="row">
+      <label for="fresh-first"><input type="checkbox" id="fresh-first" checked><span>問題数をしぼるときは、まだ解いていない問題・しばらく解いていない問題から出す（模擬テストにも反映）</span></label>
+    </div>
     <div class="start-foot">
       <span>選択中：<b class="count" id="count">0題</b></span>
       <button class="btn btn-lg" id="start-btn" type="button">開始する</button>
@@ -1342,6 +1345,14 @@ function events(id){
   ev.sort((a,b)=>a[0]-b[0]);
   return ev;
 }
+function lastTime(id){ const ev=events(id); return ev.length?ev[ev.length-1][0]:0; }
+function freshFirst(list){
+  // 解いた回数が少ない順 → 最後に解いたのが古い順。同じ条件の中は元の（ランダムな）順のまま
+  const el=document.getElementById("fresh-first");
+  if(el && !el.checked) return list;
+  return list.map((d,i)=>({d,i,n:events(d.id).length,t:lastTime(d.id)}))
+    .sort((a,b)=>a.n-b.n || a.t-b.t || a.i-b.i).map(x=>x.d);
+}
 function hist(id){ return events(id).map(e=>e[2]).join(""); }
 function missDates(id){ return events(id).filter(e=>e[2]==="×").map(e=>e[1]); }
 function okCount(id){ return events(id).filter(e=>e[2]==="○").length; }
@@ -1392,7 +1403,7 @@ const MOCKS = [
   {name:"苦手克服模試", n:15, desc:"15題・順列・組合せ／確率／損益から5題ずつ", cats:{"順列・組合せ":5,"確率":5,"損益":5}}
 ];
 function buildMock(m){
-  const pool=shuffle(ALL.filter(d=>!skipOk(d)));
+  const pool=freshFirst(shuffle(ALL.filter(d=>!skipOk(d))));
   const out=[], used=new Set();
   if(m.cats){
     Object.entries(m.cats).forEach(([c,k])=>{
@@ -1426,7 +1437,7 @@ function startMock(m){
 function startQuiz(){
   session=selected().slice();
   const mode=document.querySelector('input[name="order"]:checked').value;
-  if(mode==="shuffle"){ shuffle(session); const k=Number(document.getElementById("shuf-n").value); if(k>0) session=session.slice(0,k); }
+  if(mode==="shuffle"){ shuffle(session); const k=Number(document.getElementById("shuf-n").value); if(k>0){ session=freshFirst(session).slice(0,k); shuffle(session); } }
   else {
     const rank=d=>[GROUPS.indexOf(d.group), catsOf(d.group).indexOf(d.cat), d.code];
     session.sort((x,y)=>{ const a=rank(x),b=rank(y); return a[0]-b[0]||a[1]-b[1]||a[2].localeCompare(b[2]); });
