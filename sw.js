@@ -1,7 +1,7 @@
 /* SPI問題集のオフライン用サービスワーカー
    - ページ本体はネットにつながるときは最新を取りに行き、つながらないときは保存版を使う
    - アイコンなどは保存版を優先、フォントは使いながら保存する */
-const VERSION = "spi-v2";
+const VERSION = "spi-v3";
 const CORE = ["./", "index.html", "guide.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
