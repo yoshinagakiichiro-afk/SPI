@@ -161,6 +161,14 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--accent);width:1.05
 .mock span{font-size:.82rem;color:var(--muted)}
 select{font:inherit;font-size:.9rem;padding:3px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--sheet);color:var(--ink)}
 select:disabled{opacity:.5}
+.timer{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:var(--bg,#fff);padding:8px 0;margin-top:8px}
+.timer .tbar{flex:1;height:10px;border-radius:999px;background:#e5e7eb;overflow:hidden}
+.timer .tbar i{display:block;height:100%;width:100%;background:#3c7fd2;transition:width .25s linear}
+.timer.warn .tbar i{background:#d9a227}.timer.danger .tbar i{background:#d2463c}
+.timer .tleft{font-variant-numeric:tabular-nums;font-weight:700;min-width:4.5em;text-align:right}
+.timer.done .tbar i{background:#9ca3af}
+.exam-next{margin-left:auto}
+.tout{display:inline-block;margin-left:6px;font-size:.8rem;font-weight:700;color:#d2463c}
 </style>
 </head>
 <body>
@@ -172,7 +180,31 @@ select:disabled{opacity:.5}
 
 <section id="start" aria-labelledby="start-h">
   <p class="note" style="margin:0 0 12px">順列・組合せ・確率で迷ったら → <a id="guide-link" href="https://claude.ai/artifact/A3U5AAX8heUeTiwQFHZoBY" target="_blank" rel="noopener">図解ガイド</a>／<a id="drill-link" href="https://claude.ai/artifact/V9cKMBpNiRG6Gay9HJfWj5" target="_blank" rel="noopener">練習ドリル</a></p>
-  <div class="panel mock-panel">
+  <div class="panel" id="exam-panel">
+    <h2>解き方の設定（本番に近づける）</h2>
+    <div class="row">
+      <label for="tl">制限時間
+        <select id="tl">
+          <option value="off" selected>なし（じっくり）</option>
+          <option value="auto">本番目安（段階で変わる）</option>
+          <option value="45">1小問45秒</option>
+          <option value="60">1小問60秒</option>
+          <option value="90">1小問90秒</option>
+          <option value="120">1小問120秒</option>
+        </select>
+      </label>
+    </div>
+    <div class="row" role="radiogroup" aria-label="答え合わせ">
+      <span>答え合わせ</span>
+      <label for="fb-each"><input type="radio" name="fb" id="fb-each" value="each" checked><span>1問ずつ（勉強用）</span></label>
+      <label for="fb-end"><input type="radio" name="fb" id="fb-end" value="end"><span>最後にまとめて（本番風）</span></label>
+    </div>
+    <div class="row">
+      <label for="tl-mock"><input type="checkbox" id="tl-mock" checked><span>模擬テストは本番風にする（本番目安の制限時間＋最後にまとめて答え合わせ）</span></label>
+    </div>
+    <p class="note" style="margin-top:4px">「本番目安」は1小問あたり 段階4＝60秒・段階5＝75秒・段階6＝90秒 で、組問題は小問の数だけ足します（本番の正確な時間は公開されていないので、あくまで目安）。時間切れになると、その問題は未回答のまま答えが確定し、不正解として記録されます。<br>「最後にまとめて」は本番と同じく、答えると次の問題へ進み、前の問題には戻れません。正解・不正解は最後に表示されます（単元・難易度の表示も最後まで隠れます）。</p>
+  </div>
+  <div class="panel mock-panel" style="margin-top:16px">
     <h2>模擬テスト</h2>
     <p class="range">問題数と難易度のバランスを調整したセットです。押すとすぐに始まり、毎回ちがう問題がランダムに選ばれます。</p>
     <div class="mocks" id="mocks"></div>
@@ -243,6 +275,7 @@ select:disabled{opacity:.5}
   </div>
   <p class="range" id="range"></p>
   <div class="jump" id="jump" aria-label="問題へ移動"></div>
+  <div class="timer" id="timer" hidden><div class="tbar"><i id="tbar-i"></i></div><span class="tleft" id="tleft"></span></div>
   <div class="list" id="list" style="margin-top:10px"></div>
   <div class="pager"><button class="btn-ghost" id="prev" type="button">← 前の問題</button><span class="pos" id="pos"></span><button class="btn" id="next" type="button">次の問題 →</button></div>
   <div class="quiz-foot"><button class="btn" id="finish2" type="button">結果を見る</button><button class="btn-ghost" id="back2" type="button">範囲を選び直す</button></div>
@@ -1493,9 +1526,10 @@ function buildMock(m){
   return shuffle(out);
 }
 function startMock(m){
+  setRun(true);
   session=buildMock(m);
   const lv={4:0,5:0,6:0}; session.forEach(d=>lv[d.level]++);
-  document.getElementById("range").textContent="模擬テスト："+m.name+"（"+session.length+"題・段階4×"+lv[4]+"、段階5×"+lv[5]+"、段階6×"+lv[6]+"）";
+  document.getElementById("range").textContent="模擬テスト："+m.name+"（"+session.length+"題・段階4×"+lv[4]+"、段階5×"+lv[5]+"、段階6×"+lv[6]+"）"+RUN.label;
   document.getElementById("start").hidden=true;
   document.getElementById("quiz").hidden=false;
   renderQuiz();
@@ -1503,6 +1537,7 @@ function startMock(m){
 }
 
 function startQuiz(){
+  setRun(false);
   session=selected().slice();
   const mode=document.querySelector('input[name="order"]:checked').value;
   if(mode==="shuffle"){ shuffle(session); const k=Number(document.getElementById("shuf-n").value); if(k>0){ session=freshFirst(session).slice(0,k); shuffle(session); } }
@@ -1510,13 +1545,14 @@ function startQuiz(){
     const rank=d=>[GROUPS.indexOf(d.group), catsOf(d.group).indexOf(d.cat), d.code];
     session.sort((x,y)=>{ const a=rank(x),b=rank(y); return a[0]-b[0]||a[1]-b[1]||a[2].localeCompare(b[2]); });
   }
-  document.getElementById("range").textContent="範囲："+rangeLabel()+"／"+(mode==="shuffle"?"シャッフル（"+session.length+"題）":"分野順");
+  document.getElementById("range").textContent="範囲："+rangeLabel()+"／"+(mode==="shuffle"?"シャッフル（"+session.length+"題）":"分野順")+RUN.label;
   document.getElementById("start").hidden=true;
   document.getElementById("quiz").hidden=false;
   renderQuiz();
   window.scrollTo(0,0);
 }
 function backToStart(){
+  stopTimer(); RUN.examOn=false; document.getElementById("timer").hidden=true;
   document.getElementById("quiz").hidden=true;
   document.getElementById("start").hidden=false;
   window.scrollTo(0,0);
@@ -1527,7 +1563,7 @@ function updateScore(){
   const keys=Object.keys(state);
   document.getElementById("sc-all").textContent=subCount(session);
   document.getElementById("sc-done").textContent=keys.filter(k=>state[k].done).length;
-  document.getElementById("sc-ok").textContent=keys.filter(k=>state[k].ok).length;
+  document.getElementById("sc-ok").textContent=RUN.examOn?"？":keys.filter(k=>state[k].ok).length;
   const done=keys.filter(k=>state[k].done).length;
   document.getElementById("finish").textContent = done>=subCount(session) ? "結果を見る" : "中断して結果を見る";
   const finished = done>=subCount(session) && subCount(session)>0;
@@ -1537,6 +1573,7 @@ function updateScore(){
     if(ks.every(v=>v&&v.done)){ logged.add(d.id); logResult(d.id, ks.every(v=>v.ok)); }
   });
   markJump();
+  if(RUN.examOn) return;
   if(finished && !finalShown){ finalShown=true; showSummary(true); }
   else if(!document.getElementById("summary").hidden){ showSummary(false); }
 }
@@ -1553,7 +1590,8 @@ function showSummary(scroll){
   lines.push("SPI非言語 問題集 結果（"+fmtDate()+(finished?" 終了":" 中断")+"）");
   lines.push(document.getElementById("range").textContent);
   const gN=wrong.filter(v=>v.giveup).length;
-  lines.push("解答 "+keys.length+"/"+total+"問　正解 "+okN+"問　不正解 "+wrong.length+"問"+(gN?"（うち「わからない」"+gN+"問）":"")+(finished?"":"　未解答 "+(total-keys.length)+"問"));
+  const tN=wrong.filter(v=>v.timeout).length;
+  lines.push("解答 "+keys.length+"/"+total+"問　正解 "+okN+"問　不正解 "+wrong.length+"問"+(gN?"（うち「わからない」"+(gN-tN)+"問"+(tN?"・時間切れ"+tN+"問":"")+"）":"")+(finished?"":"　未解答 "+(total-keys.length)+"問"));
   if(wrong.length){
     lines.push("【不正解・わからない】");
     wrong.forEach(v=>{
@@ -1740,8 +1778,74 @@ function buildSub(s, key, immediate, onGraded, meta){
   }
   return api;
 }
+const RUN={limit:"off", exam:false, examOn:false, label:""};
+const LV_SEC={4:60,5:75,6:90};
+function limitOf(d){ if(RUN.limit==="off") return 0; const n=d.subs.length; return RUN.limit==="auto" ? d.subs.length*(LV_SEC[d.level]||60) : n*Number(RUN.limit); }
+function setRun(isMock){
+  const mockExam=isMock && document.getElementById("tl-mock").checked;
+  RUN.limit = mockExam ? "auto" : document.getElementById("tl").value;
+  RUN.exam = mockExam || document.querySelector('input[name="fb"]:checked').value==="end";
+  RUN.examOn = RUN.exam;
+  const tl={off:"制限時間なし",auto:"制限時間：本番目安"}[RUN.limit]||("制限時間：1小問"+RUN.limit+"秒");
+  RUN.label="／"+tl+(RUN.exam?"／答え合わせ：最後にまとめて（本番風）":"");
+}
+/* ---------- 制限時間 ---------- */
+let TM={id:null, card:null};
+function stopTimer(){ if(TM.id){ clearInterval(TM.id); TM.id=null; } TM.card=null; }
+function cardDone(card){ return card._subs.every((a,si)=>{ const v=state[card._pid+"-"+si]; return v&&v.done; }); }
+function drawTimer(card){
+  const t=document.getElementById("timer");
+  if(!card || !card._limit){ t.hidden=true; return; }
+  t.hidden=false;
+  const left=Math.max(0,card._left), r=left/card._limit;
+  document.getElementById("tbar-i").style.width=(r*100)+"%";
+  const done=cardDone(card);
+  t.className="timer"+(done?" done":r<=0.15?" danger":r<=0.35?" warn":"");
+  const sec=Math.ceil(left);
+  document.getElementById("tleft").textContent=done?(card._timeout?"時間切れ":"解答済み"):("残り "+(sec>=60?Math.floor(sec/60)+"分"+String(sec%60).padStart(2,"0")+"秒":sec+"秒"));
+}
+function startTimer(card){
+  stopTimer();
+  if(!card._limit){ drawTimer(null); return; }
+  drawTimer(card);
+  if(cardDone(card)) return;
+  TM.card=card; let last=Date.now();
+  TM.id=setInterval(()=>{
+    const now=Date.now(); card._left-=(now-last)/1000; last=now;
+    if(cardDone(card)){ stopTimer(); drawTimer(card); return; }
+    if(card._left<=0){ card._left=0; stopTimer(); timeUp(card); drawTimer(card); return; }
+    drawTimer(card);
+  },250);
+}
+function timeUp(card){
+  card._timeout=true;
+  card._subs.forEach((a,si)=>{
+    const key=card._pid+"-"+si;
+    if(state[key]&&state[key].done) return;
+    const blank=!a.isAnswered();
+    if(blank){ const g=a.wrap.querySelector(".giveup"); if(g) g.click(); }
+    if(!(state[key]&&state[key].done)) a.grade();
+    if(blank && state[key]){ state[key].your="時間切れ（未回答）"; state[key].timeout=true; const v=a.wrap.querySelector(".result .verdict"); if(v) v.textContent=v.textContent.replace(/^わからない/,"時間切れ"); }
+  });
+  const q=card.querySelector(".qno"); if(q && !q.querySelector(".tout")) q.append(el("span",{class:"tout",text:"時間切れ"}));
+  card._finish();
+  if(RUN.examOn) examAdvance();
+}
+function examAdvance(){
+  if(cur>=cards.length-1){ endExam(); showSummary(true); }
+  else go(cur+1);
+}
+function endExam(){
+  if(!RUN.examOn) return;
+  RUN.examOn=false; stopTimer();
+  document.getElementById("quiz").classList.remove("exam-on");
+  cards.forEach(c=>{ c.classList.remove("hide-meta"); const b=c.querySelector(".exam-next"); if(b) b.remove(); if(c._retry && cardDone(c)) c._retry.style.display="inline"; });
+  document.getElementById("next").disabled=false;
+  go(cur); updateScore();
+}
 let logged=new Set();
 function renderQuiz(){
+  RUN.examOn=RUN.exam; stopTimer();
   summaryShown=false; finalShown=false; logged=new Set();
   document.getElementById("summary").hidden=true;
   const list=document.getElementById("list");
@@ -1771,10 +1875,26 @@ function renderQuiz(){
     const multi=d.subs.length>1;
     const retry=el("button",{class:"retry",type:"button",text:"もう一度解く"});
     retry.style.display="none";
-    const subs=d.subs.map((s,si)=>buildSub(s, d.id+"-"+si, !multi, ()=>{ retry.style.display="inline"; reveal(); updateScore(); },
+    if(RUN.exam) card.classList.add("hide-meta");
+    card._pid=d.id; card._limit=limitOf(d); card._left=card._limit; card._retry=retry;
+    card._finish=()=>{ if(!RUN.examOn){ retry.style.display="inline"; reveal(); } updateScore(); };
+    const subs=d.subs.map((s,si)=>buildSub(s, d.id+"-"+si, !multi && !RUN.exam, ()=>{ if(!RUN.examOn){ retry.style.display="inline"; reveal(); } updateScore(); },
       {order:n, si, pid:d.id, code:d.code, label:d.group+"・"+d.cat+"・段階"+d.level, sub:multi?"("+(si+1)+")":""}));
     subs.forEach(a=>card.append(a.wrap));
-    if(multi){
+    card._subs=subs;
+    if(RUN.exam){
+      const bar=el("div",{class:"card-check"});
+      const nb=el("button",{class:"btn exam-next",type:"button",text:n===session.length-1?"回答して終了":"回答して次へ →"});
+      nb.addEventListener("click",()=>{
+        if(!RUN.examOn) return;
+        subs.forEach((a,si)=>{ const key=d.id+"-"+si; if(state[key]&&state[key].done) return; if(!a.isAnswered()){ const g=a.wrap.querySelector(".giveup"); if(g) g.click(); } if(!(state[key]&&state[key].done)) a.grade(); });
+        stopTimer(); updateScore(); examAdvance();
+      });
+      bar.append(el("span",{class:"msg",text:"答えたら押してください（未回答のまま進むと不正解になります）。"}), nb);
+      card.append(bar);
+      retry.addEventListener("click",()=>{ subs.forEach(a=>a.reset()); card._left=card._limit; card._timeout=false; const t=card.querySelector(".tout"); if(t) t.remove(); retry.style.display="none"; updateScore(); startTimer(card); });
+      card.append(retry);
+    } else if(multi){
       const bar=el("div",{class:"card-check"});
       const btn=el("button",{class:"btn",type:"button",text:"まとめて答え合わせ"});
       const hint="すべての小問に答えてから押してください。";
@@ -1789,22 +1909,24 @@ function renderQuiz(){
         btn.style.display="none"; msg.textContent=""; retry.style.display="inline"; reveal();
         updateScore();
       });
+      card._finish=()=>{ const okc=subs.map((a,si)=>state[d.id+"-"+si]).filter(v=>v&&v.ok).length; total.textContent="時間切れ（"+okc+"/"+subs.length+"問正解）"; total.className="total ng"; btn.style.display="none"; msg.textContent=""; retry.style.display="inline"; reveal(); updateScore(); };
       retry.addEventListener("click",()=>{
         subs.forEach(a=>a.reset());
         btn.style.display=""; total.textContent=""; msg.textContent=hint;
-        retry.style.display="none"; updateScore();
+        retry.style.display="none"; card._left=card._limit; card._timeout=false; { const t=card.querySelector(".tout"); if(t) t.remove(); } updateScore(); startTimer(card);
       });
       bar.append(btn, msg, total, retry);
       card.append(bar);
     } else {
-      retry.addEventListener("click",()=>{ subs.forEach(a=>a.reset()); retry.style.display="none"; updateScore(); });
+      retry.addEventListener("click",()=>{ subs.forEach(a=>a.reset()); retry.style.display="none"; card._left=card._limit; card._timeout=false; { const t=card.querySelector(".tout"); if(t) t.remove(); } updateScore(); startTimer(card); });
       card.append(retry);
     }
     list.append(card);
   });
   cards=[...list.children];
+  document.getElementById("quiz").classList.toggle("exam-on",RUN.examOn);
   const jump=document.getElementById("jump"); jump.innerHTML="";
-  session.forEach((d,n)=>{ const b=el("button",{type:"button",text:String(n+1)}); b.addEventListener("click",()=>go(n)); jump.append(b); });
+  session.forEach((d,n)=>{ const b=el("button",{type:"button",text:String(n+1)}); b.addEventListener("click",()=>{ if(!RUN.examOn) go(n); }); jump.append(b); });
   go(0);
   updateScore();
 }
@@ -1813,8 +1935,10 @@ function go(i){
   if(!cards.length) return;
   cur=Math.max(0,Math.min(cards.length-1,i));
   cards.forEach((c,j)=>c.hidden=(j!==cur));
+  startTimer(cards[cur]);
+  document.getElementById("next").disabled=RUN.examOn;
   document.getElementById("pos").textContent=(cur+1)+" / "+cards.length+"問";
-  document.getElementById("prev").disabled=(cur===0);
+  document.getElementById("prev").disabled=(cur===0)||RUN.examOn;
   document.getElementById("next").textContent=(cur===cards.length-1)?"結果を見る":"次の問題 →";
   markJump();
   const jb=document.getElementById("jump").children[cur]; if(jb&&jb.scrollIntoView) jb.scrollIntoView({block:"nearest",inline:"center"});
@@ -1826,7 +1950,7 @@ function markJump(){
     const b=jb[n]; if(!b) return;
     const ks=d.subs.map((_,si)=>state[d.id+"-"+si]);
     let c="";
-    if(ks.every(v=>v&&v.done)) c=ks.every(v=>v.ok)?"ok":"ng";
+    if(ks.every(v=>v&&v.done)) c=RUN.examOn?"done":(ks.every(v=>v.ok)?"ok":"ng");
     b.className=c+(n===cur?" cur":"");
   });
 }
@@ -1834,8 +1958,8 @@ function markJump(){
 document.getElementById("start-btn").addEventListener("click",startQuiz);
 document.getElementById("prev").addEventListener("click",()=>go(cur-1));
 document.getElementById("next").addEventListener("click",()=>{ if(cur===cards.length-1) showSummary(true); else go(cur+1); });
-document.getElementById("finish").addEventListener("click",()=>showSummary(true));
-document.getElementById("finish2").addEventListener("click",()=>showSummary(true));
+document.getElementById("finish").addEventListener("click",()=>{ endExam(); showSummary(true); });
+document.getElementById("finish2").addEventListener("click",()=>{ endExam(); showSummary(true); });
 document.getElementById("copy").addEventListener("click",async()=>{
   const ta=document.getElementById("sum-text"); const msg=document.getElementById("copy-msg");
   try{ await navigator.clipboard.writeText(ta.value); msg.textContent="コピーしました。"; }
