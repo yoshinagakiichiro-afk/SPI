@@ -209,7 +209,7 @@ select:disabled{opacity:.5}
     <div class="row">
       <label for="adapt"><input type="checkbox" id="adapt" checked><span>模擬テストは、正解すると次の問題が難しく、まちがえるとやさしくなる（本番のように答え方で難易度が変わる）</span></label>
     </div>
-    <p class="note" style="margin-top:4px">残り時間は数字ではなく、本番のようにメーターで表示します（緑→黄→オレンジ→赤と減っていきます）。「本番目安」は1小問あたり 段階4＝60秒・段階5＝75秒・段階6＝90秒 で、組問題は小問の数だけ足します（本番の正確な時間は公開されていないので、あくまで目安）。段階4はメーターが黄色のうちに解き終えるのを目標にしてください。時間切れになると、その問題は未回答のまま答えが確定し、不正解として記録されます。<br>「最後にまとめて」は本番と同じく、答えると次の問題へ進み、前の問題には戻れません。正解・不正解は最後に表示されます（単元・難易度の表示も最後まで隠れます）。</p>
+    <p class="note" style="margin-top:4px">残り時間は数字ではなく、本番のようにメーターで表示します（緑→黄→オレンジ→赤と減っていきます）。「本番目安」は1小問あたり 段階4＝70秒・段階5＝85秒・段階6＝100秒 で、組問題は小問の数だけ足します（本番の正確な時間は公開されていないので、あくまで目安）。段階4はメーターが黄色のうちに解き終えるのを目標にしてください。時間切れになると、その問題は未回答のまま答えが確定し、不正解として記録されます。<br>「最後にまとめて」は本番と同じく、答えると次の問題へ進み、前の問題には戻れません。正解・不正解は最後に表示されます（単元・難易度の表示も最後まで隠れます）。</p>
   </div>
   <div class="panel mock-panel" style="margin-top:16px">
     <h2>模擬テスト</h2>
@@ -1932,7 +1932,7 @@ function buildSub(s, key, immediate, onGraded, meta){
   return api;
 }
 const RUN={limit:"off", exam:false, examOn:false, label:""};
-const LV_SEC={4:60,5:75,6:90};
+const LV_SEC={4:70,5:85,6:100};
 function limitOf(d){ if(RUN.limit==="off") return 0; const n=d.subs.length; return RUN.limit==="auto" ? d.subs.length*(LV_SEC[d.level]||60) : n*Number(RUN.limit); }
 function setRun(isMock){
   const mockExam=isMock && document.getElementById("tl-mock").checked;
