@@ -172,6 +172,7 @@ select:disabled{opacity:.5}
 .timer .tleft{font-weight:700;font-size:.85rem;text-align:right}.timer .tleft:empty{display:none}
 .timer.done .tbar i{background:#9ca3af}
 .exam-next{margin-left:auto}
+.ttotal{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--sub);margin-top:8px}.ttotal .tbar{flex:1;height:6px;border-radius:999px;background:#e5e7eb;overflow:hidden}.ttotal .tbar i{display:block;height:100%;width:100%;background:#6b7a90}
 .tout{display:inline-block;margin-left:6px;font-size:.8rem;font-weight:700;color:#d2463c}
 </style>
 </head>
@@ -185,16 +186,13 @@ select:disabled{opacity:.5}
 <section id="start" aria-labelledby="start-h">
   <p class="note" style="margin:0 0 12px">順列・組合せ・確率で迷ったら → <a id="guide-link" href="https://claude.ai/artifact/A3U5AAX8heUeTiwQFHZoBY" target="_blank" rel="noopener">図解ガイド</a>／<a id="drill-link" href="https://claude.ai/artifact/V9cKMBpNiRG6Gay9HJfWj5" target="_blank" rel="noopener">練習ドリル</a></p>
   <div class="panel" id="exam-panel">
-    <h2>解き方の設定（本番に近づける）</h2>
+    <h2>ふだんの練習の解き方</h2>
     <div class="row">
       <label for="tl">制限時間
         <select id="tl">
           <option value="off" selected>なし（じっくり）</option>
-          <option value="auto">本番目安（段階で変わる）</option>
-          <option value="45">1小問45秒</option>
-          <option value="60">1小問60秒</option>
-          <option value="90">1小問90秒</option>
-          <option value="120">1小問120秒</option>
+          <option value="auto">本番と同じメーター</option>
+          <option value="slow">ゆっくりめ（本番の1.5倍）</option>
         </select>
       </label>
     </div>
@@ -203,17 +201,11 @@ select:disabled{opacity:.5}
       <label for="fb-each"><input type="radio" name="fb" id="fb-each" value="each" checked><span>1問ずつ（勉強用）</span></label>
       <label for="fb-end"><input type="radio" name="fb" id="fb-end" value="end"><span>最後にまとめて（本番風）</span></label>
     </div>
-    <div class="row">
-      <label for="tl-mock"><input type="checkbox" id="tl-mock" checked><span>模擬テストは本番風にする（本番目安の制限時間＋最後にまとめて答え合わせ）</span></label>
-    </div>
-    <div class="row">
-      <label for="adapt"><input type="checkbox" id="adapt" checked><span>模擬テストは、正解すると次の問題が難しく、まちがえるとやさしくなる（本番のように答え方で難易度が変わる）</span></label>
-    </div>
-    <p class="note" style="margin-top:4px">残り時間は数字ではなく、本番のようにメーターで表示します（緑→黄→オレンジ→赤と減っていきます）。「本番目安」は1小問あたり 段階4＝70秒・段階5＝85秒・段階6＝100秒 で、組問題は小問の数だけ足します（本番の正確な時間は公開されていないので、あくまで目安）。段階4はメーターが黄色のうちに解き終えるのを目標にしてください。時間切れになると、その問題は未回答のまま答えが確定し、不正解として記録されます。<br>「最後にまとめて」は本番と同じく、答えると次の問題へ進み、前の問題には戻れません。正解・不正解は最後に表示されます（単元・難易度の表示も最後まで隠れます）。</p>
+    <p class="note" style="margin-top:4px">時間メーターは本番と同じく、数字なしで 緑→黄→オレンジ→赤 と変わり、赤のあと少しで時間切れになります。1問あたり 緑＝約60秒まで、黄＝約75秒まで、オレンジ＝約90秒まで、時間切れ＝約100秒です（就活サイトの受検者情報にもとづく目安。正確な秒数は公表されていません）。組問題は小問が1つ増えるごとに約0.75問分ずつ時間が延びます。本番でも緑の基準は厳しめなので、解き方がわかる問題は黄・オレンジになっても落ち着いて解けば大丈夫です。<br>「最後にまとめて」は、答えると次の問題へ進み、前の問題には戻れません。正解・不正解は最後に表示されます。<br>模擬テストは、下の種類ごとに解き方が決まっています（この設定は使いません）。</p>
   </div>
   <div class="panel mock-panel" style="margin-top:16px">
     <h2>模擬テスト</h2>
-    <p class="note" style="margin:0 0 8px">上の「正答で難易度が変わる」がオンのときは、段階4から始まり（実戦模試は段階5から）、1問正解するごとに1段階上がり、まちがえると1段階下がります。下の段階の内訳は目安で、実際は答え方で変わります。結果には難易度の推移が出ます。</p>
+    <p class="note" style="margin:0 0 8px">3種類あります。迷ったら「腕試し」→「標準」→「模擬試験」の順に。</p>
     <p class="range">問題数と難易度のバランスを調整したセットです。押すとすぐに始まり、毎回ちがう問題がランダムに選ばれます。</p>
     <div class="mocks" id="mocks"></div>
   </div>
@@ -283,6 +275,7 @@ select:disabled{opacity:.5}
   </div>
   <p class="range" id="range"></p>
   <div class="jump" id="jump" aria-label="問題へ移動"></div>
+  <div class="ttotal" id="ttotal" hidden><span>全体</span><div class="tbar"><i id="ttotal-i"></i></div></div>
   <div class="timer" id="timer" hidden><div class="tbar"><i id="tbar-i"></i></div><span class="tleft" id="tleft"></span></div>
   <div class="list" id="list" style="margin-top:10px"></div>
   <div class="pager"><button class="btn-ghost" id="prev" type="button">← 前の問題</button><span class="pos" id="pos"></span><button class="btn" id="next" type="button">次の問題 →</button></div>
@@ -1628,10 +1621,9 @@ function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.rand
 
 /* ---------- 模擬テスト ---------- */
 const MOCKS = [
-  {name:"ミニ模試", n:10, desc:"10題・段階4中心（段階4×7、段階5×3）・推論4題＋計算6題", grp:{"推論":4,"計算":6}, lv:{4:7,5:3,6:0}},
-  {name:"標準模試", n:20, desc:"20題・段階4と5が半分ずつ・推論8題＋計算10題＋図表の読み取り2題", grp:{"推論":8,"計算":10,"図表の読み取り":2}, lv:{4:10,5:10,6:0}},
-  {name:"実戦模試", n:20, desc:"20題・段階5中心（段階4×4、段階5×12、段階6×4）・推論10題＋計算8題＋図表の読み取り2題", grp:{"推論":10,"計算":8,"図表の読み取り":2}, lv:{4:4,5:12,6:4}},
-  {name:"苦手克服模試", n:15, desc:"15題・順列・組合せ／確率／損益から5題ずつ", cats:{"順列・組合せ":5,"確率":5,"損益":5}}
+  {key:"mini", name:"腕試し（ミニ）", n:10, desc:"10題・段階4中心・時間なし・1問ずつ答え合わせ。気軽に実力チェック", grp:{"推論":4,"計算":5,"図表の読み取り":1}, lv:{4:7,5:3,6:0}, limit:"off", exam:false},
+  {key:"std", name:"標準", n:20, desc:"20題・段階4と5が半分ずつ・本番と同じ時間メーター・最後にまとめて答え合わせ", grp:{"推論":8,"計算":10,"図表の読み取り":2}, lv:{4:10,5:10,6:0}, limit:"auto", exam:true},
+  {key:"real", name:"模擬試験（本番と同じ形式）", desc:"非言語20分・1問ごとの時間メーターと全体の残り時間・正解すると難しく、まちがえるとやさしくなる・問題数は解くペースで変わる・最後に推定段階", real:true, limit:"auto", exam:true, total:1200}
 ];
 function buildMock(m){
   const pool=freshFirst(shuffle(ALL.filter(d=>!skipOk(d))));
@@ -1656,19 +1648,18 @@ function buildMock(m){
   return shuffle(out);
 }
 function startMock(m){
-  setRun(true);
-  session=buildMock(m);
-  AD.on = RUN.exam && !m.cats && document.getElementById("adapt").checked;
+  setRun(m);
+  AD.on=!!m.real;
   if(AD.on){
-    AD.mock=m; AD.minL=4; AD.maxL=6; AD.L=(m.lv&&m.lv[4]<m.lv[5])?5:4; AD.path=[];
-    // 最初の1問を開始レベルにそろえる
-    const ex=new Set(session.slice(1).map(x=>x.id));
-    const first=pickAdaptive(session[0].group, AD.L, ex); if(first) session[0]=first;
-    AD.path.push(session[0].level);
-    RUN.label+="／正答で難易度が変わる";
+    AD.mock=m; AD.L=4; AD.path=[]; session=[];
+    const g=nextGroup(); const first=pickAdaptive(g,AD.L,new Set())||pickAdaptive("推論",AD.L,new Set());
+    session=[first]; AD.path.push(first.level);
+    document.getElementById("range").textContent="模擬テスト："+m.name+RUN.label+"／正答で難易度が変わる";
+  } else {
+    session=buildMock(m);
+    const lv={4:0,5:0,6:0}; session.forEach(d=>lv[d.level]++);
+    document.getElementById("range").textContent="模擬テスト："+m.name+"（"+session.length+"題・段階4×"+lv[4]+"、段階5×"+lv[5]+"、段階6×"+lv[6]+"）"+RUN.label;
   }
-  const lv={4:0,5:0,6:0}; session.forEach(d=>lv[d.level]++);
-  document.getElementById("range").textContent="模擬テスト："+m.name+"（"+session.length+"題"+(AD.on?"":"・段階4×"+lv[4]+"、段階5×"+lv[5]+"、段階6×"+lv[6])+"）"+RUN.label;
   document.getElementById("start").hidden=true;
   document.getElementById("quiz").hidden=false;
   renderQuiz();
@@ -1676,7 +1667,7 @@ function startMock(m){
 }
 
 function startQuiz(){
-  setRun(false);
+  setRun(null); AD.on=false;
   session=selected().slice();
   const mode=document.querySelector('input[name="order"]:checked').value;
   if(mode==="shuffle"){ shuffle(session); const k=Number(document.getElementById("shuf-n").value); if(k>0){ session=freshFirst(session).slice(0,k); shuffle(session); } }
@@ -1700,7 +1691,7 @@ function backToStart(){
 /* ---------- 問題画面 ---------- */
 function updateScore(){
   const keys=Object.keys(state);
-  document.getElementById("sc-all").textContent=subCount(session);
+  document.getElementById("sc-all").textContent=AD.on&&RUN.examOn?"？":subCount(session);
   document.getElementById("sc-done").textContent=keys.filter(k=>state[k].done).length;
   document.getElementById("sc-ok").textContent=RUN.examOn?"？":keys.filter(k=>state[k].ok).length;
   const done=keys.filter(k=>state[k].done).length;
@@ -1728,6 +1719,7 @@ function showSummary(scroll){
   const lines=[];
   lines.push("SPI非言語 問題集 結果（"+fmtDate()+(finished?" 終了":" 中断")+"）");
   lines.push(document.getElementById("range").textContent);
+  (RUN.note||[]).forEach(t=>lines.push(t));
   const gN=wrong.filter(v=>v.giveup).length;
   const tN=wrong.filter(v=>v.timeout).length;
   lines.push("解答 "+keys.length+"/"+total+"問　正解 "+okN+"問　不正解 "+wrong.length+"問"+(gN?"（うち「わからない」"+(gN-tN)+"問"+(tN?"・時間切れ"+tN+"問":"")+"）":"")+(finished?"":"　未解答 "+(total-keys.length)+"問"));
@@ -1932,36 +1924,40 @@ function buildSub(s, key, immediate, onGraded, meta){
   return api;
 }
 const RUN={limit:"off", exam:false, examOn:false, label:""};
-const LV_SEC={4:70,5:85,6:100};
-function limitOf(d){ if(RUN.limit==="off") return 0; const n=d.subs.length; return RUN.limit==="auto" ? d.subs.length*(LV_SEC[d.level]||60) : n*Number(RUN.limit); }
-function setRun(isMock){
-  const mockExam=isMock && document.getElementById("tl-mock").checked;
-  RUN.limit = mockExam ? "auto" : document.getElementById("tl").value;
-  RUN.exam = mockExam || document.querySelector('input[name="fb"]:checked').value==="end";
-  RUN.examOn = RUN.exam;
-  const tl={off:"制限時間なし",auto:"制限時間：本番目安"}[RUN.limit]||("制限時間：1小問"+RUN.limit+"秒");
-  RUN.label="／"+tl+(RUN.exam?"／答え合わせ：最後にまとめて（本番風）":"");
+const BASE_TH=[60,75,90,100]; const SPEED={auto:1, slow:1.5};
+function thOf(d){ if(RUN.limit==="off") return null; const f=(1+0.75*(d.subs.length-1))*(SPEED[RUN.limit]||1); return BASE_TH.map(x=>Math.round(x*f)); }
+function limitOf(d){ const t=thOf(d); return t?t[3]:0; }
+function setRun(m){
+  if(m){ RUN.limit=m.limit; RUN.exam=m.exam; RUN.total=m.total||0; }
+  else { RUN.limit=document.getElementById("tl").value; RUN.exam=document.querySelector('input[name="fb"]:checked').value==="end"; RUN.total=0; }
+  RUN.examOn = RUN.exam; RUN.note=[];
+  const tl={off:"制限時間なし",auto:"時間メーター：本番と同じ",slow:"時間メーター：ゆっくりめ（1.5倍）"}[RUN.limit];
+  RUN.label="／"+tl+(RUN.exam?"／答え合わせ：最後にまとめて（本番風）":"")+(RUN.total?"／全体"+Math.round(RUN.total/60)+"分":"");
 }
 /* ---------- 制限時間 ---------- */
 let TM={id:null, card:null};
 function stopTimer(){ if(TM.id){ clearInterval(TM.id); TM.id=null; } TM.card=null; }
 function cardDone(card){ return card._subs.every((a,si)=>{ const v=state[card._pid+"-"+si]; return v&&v.done; }); }
+function zoneAt(card,sec){ const t=card._th; if(!t) return ""; return sec<t[0]?"緑":sec<t[1]?"黄":sec<t[2]?"オレンジ":"赤"; }
+function totalUsed(){ return cards.reduce((a,c)=>a+(c._spent||0),0); }
 function drawTimer(card){
   const t=document.getElementById("timer");
+  const tt=document.getElementById("ttotal");
+  if(RUN.total && RUN.examOn){ tt.hidden=false; const r=Math.max(0,RUN.total-totalUsed())/RUN.total; document.getElementById("ttotal-i").style.width=(r*100)+"%"; }
+  else tt.hidden=true;
   if(!card || !card._limit){ t.hidden=true; return; }
   t.hidden=false;
-  const left=Math.max(0,card._left), r=left/card._limit;
+  const left=Math.max(0,card._limit-card._spent), r=left/card._limit;
   document.getElementById("tbar-i").style.width=(r*100)+"%";
-  const done=cardDone(card);
-  t.className="timer"+(done?" done":r<=0.12?" danger":r<=0.3?" orange":r<=0.55?" warn":"");
+  const done=cardDone(card), z=zoneAt(card,card._spent);
+  t.className="timer"+(done?" done":z==="赤"?" danger":z==="オレンジ"?" orange":z==="黄"?" warn":"");
   document.getElementById("tleft").textContent=done?(card._timeout?"時間切れ":"解答済み"):"";
-  t.setAttribute("aria-label","残り時間のメーター");
+  t.setAttribute("aria-label","回答時間のメーター");
 }
 function zoneOf(card){
   if(!card._limit) return "";
   if(card._timeout) return "時間切れ";
-  const r=Math.max(0,card._limit-card._spent)/card._limit;
-  return r>0.55?"緑":r>0.3?"黄":r>0.12?"オレンジ":"赤";
+  return zoneAt(card,card._spent);
 }
 function recordDone(card){
   if(card._rec) return;
@@ -1977,6 +1973,7 @@ function startTimer(card){
     const now=Date.now(); card._spent+=(now-last)/1000; last=now;
     if(card._limit) card._left=card._limit-card._spent;
     if(cardDone(card)){ recordDone(card); stopTimer(); if(card._limit) drawTimer(card); return; }
+    if(RUN.total && RUN.examOn && totalUsed()>=RUN.total){ stopTimer(); card._timeout=true; timeUpTotal(card); return; }
     if(card._limit && card._left<=0){ card._left=0; card._spent=card._limit; stopTimer(); timeUp(card); recordDone(card); drawTimer(card); return; }
     if(card._limit) drawTimer(card);
   },250);
@@ -1996,25 +1993,45 @@ function timeUp(card){
   if(RUN.examOn) examAdvance();
 }
 function examAdvance(){
+  if(AD.on){ realNext(); return; }
   if(cur>=cards.length-1){ endExam(); showSummary(true); }
-  else { adaptAfter(cur); go(cur+1); }
+  else go(cur+1);
+}
+function timeUpTotal(card){
+  // 全体の時間切れ：今の問題は答えたところまでで確定して終了
+  card._subs.forEach((a,si)=>{ const key=card._pid+"-"+si; if(state[key]&&state[key].done) return; const blank=!a.isAnswered(); if(blank){ const g=a.wrap.querySelector(".giveup"); if(g) g.click(); } if(!(state[key]&&state[key].done)) a.grade(); if(blank&&state[key]){ state[key].your="時間切れ（未回答）"; state[key].timeout=true; } });
+  recordDone(card); RUN.note.push("全体の20分が終わったため、第"+(cur+1)+"問で終了しました。");
+  updateScore(); endExam(); showSummary(true);
+}
+function estimateLevel(){
+  const res=session.map(d=>({lv:d.level, ok:d.subs.every((_,si)=>state[d.id+"-"+si]&&state[d.id+"-"+si].ok)}));
+  if(!res.length) return null;
+  const half=res.slice(Math.floor(res.length/2));
+  const v=half.reduce((a,x)=>a+x.lv+(x.ok?0.5:-0.5),0)/half.length;
+  const est=Math.min(6.5,Math.max(3.5,v));
+  return {est, n:res.length, ok:res.filter(x=>x.ok).length};
 }
 function endExam(){
   if(!RUN.examOn) return;
   RUN.examOn=false; stopTimer();
   if(AD.on){
-    const lv={4:0,5:0,6:0}; session.forEach(d=>lv[d.level]++);
-    document.getElementById("range").textContent="模擬テスト："+AD.mock.name+"（"+session.length+"題・段階4×"+lv[4]+"、段階5×"+lv[5]+"、段階6×"+lv[6]+"）"+RUN.label+"／難易度の推移（段階）："+AD.path.join("→");
+    const e=estimateLevel();
+    if(e){
+      const lab=e.est>=6?"段階6相当（かなり高い）":e.est>=5.5?"段階5〜6の間":e.est>=5?"段階5相当":e.est>=4.5?"段階4〜5の間":e.est>=4?"段階4相当":"段階4より下";
+      RUN.note.unshift("推定段階："+lab+"（"+e.est.toFixed(1)+"）／解いた問題 "+e.n+"題・全問正解 "+e.ok+"題／難易度の推移（段階）："+AD.path.join("→"));
+      RUN.note.push("※推定段階は、後半に出た問題の段階と正誤から出した目安です（段階4〜6の問題だけで推定。本物の採点方法は公表されていません）。");
+    }
     AD.on=false;
   }
+  document.getElementById("ttotal").hidden=true;
   document.getElementById("quiz").classList.remove("exam-on");
   cards.forEach(c=>{ c.classList.remove("hide-meta"); const b=c.querySelector(".exam-next"); if(b) b.remove(); if(c._retry && cardDone(c)) c._retry.style.display="inline"; });
   document.getElementById("next").disabled=false;
   go(cur); updateScore();
 }
 let CARD_BUILDER=null;
-/* ---------- 正答で難易度が変わる模試 ---------- */
-const AD={on:false, L:4, maxL:6, minL:4, path:[], mock:null};
+/* ---------- 模擬試験（本番と同じ形式）：正答で難易度が変わり、全体の時間で終わる ---------- */
+const AD={on:false, L:4, maxL:6, minL:4, path:[], mock:null, ratio:{"推論":0.4,"計算":0.5,"図表の読み取り":0.1}, cap:40};
 function pickAdaptive(group, L, exclude){
   const pool=freshFirst(shuffle(ALL.filter(d=>d.group===group && !exclude.has(d.id) && !skipOk(d))));
   const pool2=pool.length?pool:freshFirst(shuffle(ALL.filter(d=>d.group===group && !exclude.has(d.id))));
@@ -2025,21 +2042,27 @@ function pickAdaptive(group, L, exclude){
   }
   return null;
 }
-function adaptAfter(i){
-  if(!AD.on) return;
-  const d=session[i], ks=d.subs.map((_,si)=>state[d.id+"-"+si]);
-  const ok=ks.every(v=>v&&v.ok);
+function nextGroup(){
+  const n=session.length+1, cnt={};
+  session.forEach(d=>cnt[d.group]=(cnt[d.group]||0)+1);
+  let best=null, bv=-1e9;
+  Object.entries(AD.ratio).forEach(([g,r])=>{ const v=r*n-(cnt[g]||0)+Math.random()*0.01; if(v>bv){ bv=v; best=g; } });
+  return best;
+}
+function realNext(){
+  const d=session[cur];
+  const ok=d.subs.every((_,si)=>state[d.id+"-"+si]&&state[d.id+"-"+si].ok);
   AD.L = ok ? Math.min(AD.L+1, AD.maxL) : Math.max(AD.L-1, AD.minL);
-  if(i+1>=session.length) return;
-  const exclude=new Set(session.slice(0,i+1).map(x=>x.id).concat(session.slice(i+2).map(x=>x.id)));
-  const nd=pickAdaptive(session[i+1].group, AD.L, exclude);
-  if(nd && nd.id!==session[i+1].id){
-    session[i+1]=nd;
-    const nc=CARD_BUILDER(nd,i+1);
-    document.getElementById("list").replaceChild(nc, cards[i+1]);
-    cards[i+1]=nc;
-  }
-  AD.path.push(session[i+1].level);
+  if(totalUsed()>=RUN.total || session.length>=AD.cap){ endExam(); showSummary(true); return; }
+  const ex=new Set(session.map(x=>x.id));
+  let nd=null;
+  for(const g of [nextGroup(),"推論","計算","図表の読み取り"]){ nd=pickAdaptive(g, AD.L, ex); if(nd) break; }
+  if(!nd){ endExam(); showSummary(true); return; }
+  session.push(nd); AD.path.push(nd.level);
+  const n=session.length-1, nc=CARD_BUILDER(nd,n);
+  document.getElementById("list").append(nc); cards.push(nc);
+  const b=el("button",{type:"button",text:String(n+1)}); b.addEventListener("click",()=>{ if(!RUN.examOn) go(n); }); document.getElementById("jump").append(b);
+  updateScore(); go(n);
 }
 let logged=new Set();
 function renderQuiz(){
@@ -2081,7 +2104,7 @@ function renderQuiz(){
     const retry=el("button",{class:"retry",type:"button",text:"もう一度解く"});
     retry.style.display="none";
     if(RUN.exam) card.classList.add("hide-meta");
-    card._pid=d.id; card._limit=limitOf(d); card._left=card._limit; card._spent=0; card._rec=null; card._retry=retry;
+    card._pid=d.id; card._th=thOf(d); card._limit=limitOf(d); card._left=card._limit; card._spent=0; card._rec=null; card._retry=retry;
     card._finish=()=>{ if(!RUN.examOn){ retry.style.display="inline"; reveal(); } updateScore(); };
     const subs=d.subs.map((s,si)=>buildSub(s, d.id+"-"+si, !multi && !RUN.exam, ()=>{ if(!RUN.examOn){ retry.style.display="inline"; reveal(); } updateScore(); },
       {order:n, si, pid:d.id, code:d.code, label:d.group+"・"+d.cat+"・段階"+d.level, sub:multi?"("+(si+1)+")":""}));
@@ -2089,7 +2112,7 @@ function renderQuiz(){
     card._subs=subs;
     if(RUN.exam){
       const bar=el("div",{class:"card-check"});
-      const nb=el("button",{class:"btn exam-next",type:"button",text:n===session.length-1?"回答して終了":"回答して次へ →"});
+      const nb=el("button",{class:"btn exam-next",type:"button",text:(n===session.length-1&&!AD.on)?"回答して終了":"回答して次へ →"});
       nb.addEventListener("click",()=>{
         if(!RUN.examOn) return;
         subs.forEach((a,si)=>{ const key=d.id+"-"+si; if(state[key]&&state[key].done) return; if(!a.isAnswered()){ const g=a.wrap.querySelector(".giveup"); if(g) g.click(); } if(!(state[key]&&state[key].done)) a.grade(); });
@@ -2144,7 +2167,7 @@ function go(i){
   cards.forEach((c,j)=>c.hidden=(j!==cur));
   startTimer(cards[cur]);
   document.getElementById("next").disabled=RUN.examOn;
-  document.getElementById("pos").textContent=(cur+1)+" / "+cards.length+"問";
+  document.getElementById("pos").textContent=(AD.on&&RUN.examOn)?"第"+(cur+1)+"問":(cur+1)+" / "+cards.length+"問";
   document.getElementById("prev").disabled=(cur===0)||RUN.examOn;
   document.getElementById("next").textContent=(cur===cards.length-1)?"結果を見る":"次の問題 →";
   markJump();
