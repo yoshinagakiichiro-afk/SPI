@@ -166,10 +166,10 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--accent);width:1.05
 select{font:inherit;font-size:.9rem;padding:3px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--sheet);color:var(--ink)}
 select:disabled{opacity:.5}
 .timer{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:var(--bg,#fff);padding:8px 0;margin-top:8px}
-.timer .tbar{flex:1;height:10px;border-radius:999px;background:#e5e7eb;overflow:hidden}
-.timer .tbar i{display:block;height:100%;width:100%;background:#3c7fd2;transition:width .25s linear}
-.timer.warn .tbar i{background:#d9a227}.timer.danger .tbar i{background:#d2463c}
-.timer .tleft{font-variant-numeric:tabular-nums;font-weight:700;min-width:4.5em;text-align:right}
+.timer .tbar{flex:1;height:14px;border-radius:999px;background:#e5e7eb;overflow:hidden}
+.timer .tbar i{display:block;height:100%;width:100%;background:#3ca46a;transition:width .25s linear,background .3s}
+.timer.warn .tbar i{background:#d9b227}.timer.orange .tbar i{background:#e0822e}.timer.danger .tbar i{background:#d2463c}
+.timer .tleft{font-weight:700;font-size:.85rem;text-align:right}.timer .tleft:empty{display:none}
 .timer.done .tbar i{background:#9ca3af}
 .exam-next{margin-left:auto}
 .tout{display:inline-block;margin-left:6px;font-size:.8rem;font-weight:700;color:#d2463c}
@@ -206,7 +206,7 @@ select:disabled{opacity:.5}
     <div class="row">
       <label for="tl-mock"><input type="checkbox" id="tl-mock" checked><span>模擬テストは本番風にする（本番目安の制限時間＋最後にまとめて答え合わせ）</span></label>
     </div>
-    <p class="note" style="margin-top:4px">「本番目安」は1小問あたり 段階4＝60秒・段階5＝75秒・段階6＝90秒 で、組問題は小問の数だけ足します（本番の正確な時間は公開されていないので、あくまで目安）。時間切れになると、その問題は未回答のまま答えが確定し、不正解として記録されます。<br>「最後にまとめて」は本番と同じく、答えると次の問題へ進み、前の問題には戻れません。正解・不正解は最後に表示されます（単元・難易度の表示も最後まで隠れます）。</p>
+    <p class="note" style="margin-top:4px">残り時間は数字ではなく、本番のようにメーターで表示します（緑→黄→オレンジ→赤と減っていきます）。「本番目安」は1小問あたり 段階4＝45秒・段階5＝60秒・段階6＝80秒 で、組問題は小問の数だけ足します。段階4は余裕をもって解き終えたいので短めにしています（本番の正確な時間は公開されていないので、あくまで目安）。時間切れになると、その問題は未回答のまま答えが確定し、不正解として記録されます。<br>「最後にまとめて」は本番と同じく、答えると次の問題へ進み、前の問題には戻れません。正解・不正解は最後に表示されます（単元・難易度の表示も最後まで隠れます）。</p>
   </div>
   <div class="panel mock-panel" style="margin-top:16px">
     <h2>模擬テスト</h2>
@@ -1883,7 +1883,7 @@ function buildSub(s, key, immediate, onGraded, meta){
   return api;
 }
 const RUN={limit:"off", exam:false, examOn:false, label:""};
-const LV_SEC={4:60,5:75,6:90};
+const LV_SEC={4:45,5:60,6:80};
 function limitOf(d){ if(RUN.limit==="off") return 0; const n=d.subs.length; return RUN.limit==="auto" ? d.subs.length*(LV_SEC[d.level]||60) : n*Number(RUN.limit); }
 function setRun(isMock){
   const mockExam=isMock && document.getElementById("tl-mock").checked;
@@ -1904,9 +1904,9 @@ function drawTimer(card){
   const left=Math.max(0,card._left), r=left/card._limit;
   document.getElementById("tbar-i").style.width=(r*100)+"%";
   const done=cardDone(card);
-  t.className="timer"+(done?" done":r<=0.15?" danger":r<=0.35?" warn":"");
-  const sec=Math.ceil(left);
-  document.getElementById("tleft").textContent=done?(card._timeout?"時間切れ":"解答済み"):("残り "+(sec>=60?Math.floor(sec/60)+"分"+String(sec%60).padStart(2,"0")+"秒":sec+"秒"));
+  t.className="timer"+(done?" done":r<=0.12?" danger":r<=0.3?" orange":r<=0.55?" warn":"");
+  document.getElementById("tleft").textContent=done?(card._timeout?"時間切れ":"解答済み"):"";
+  t.setAttribute("aria-label","残り時間のメーター");
 }
 function startTimer(card){
   stopTimer();
