@@ -1651,7 +1651,7 @@ function startMock(m){
   setRun(m);
   AD.on=!!m.real;
   if(AD.on){
-    AD.mock=m; AD.L=4; AD.path=[]; session=[];
+    AD.mock=m; AD.L=AD.start[0]; AD.path=[]; AD.hist=[]; AD.theta=4.5; session=[];
     const g=nextGroup(); const first=pickAdaptive(g,AD.L,new Set())||pickAdaptive("推論",AD.L,new Set());
     session=[first]; AD.path.push(first.level);
     document.getElementById("range").textContent="模擬テスト："+m.name+RUN.label+"／正答で難易度が変わる";
@@ -2004,12 +2004,10 @@ function timeUpTotal(card){
   updateScore(); endExam(); showSummary(true);
 }
 function estimateLevel(){
-  const res=session.map(d=>({lv:d.level, ok:d.subs.every((_,si)=>state[d.id+"-"+si]&&state[d.id+"-"+si].ok)}));
-  if(!res.length) return null;
-  const half=res.slice(Math.floor(res.length/2));
-  const v=half.reduce((a,x)=>a+x.lv+(x.ok?0.5:-0.5),0)/half.length;
-  const est=Math.min(6.5,Math.max(3.5,v));
-  return {est, n:res.length, ok:res.filter(x=>x.ok).length};
+  if(!session.length) return null;
+  const est=estTheta();
+  const ok=session.filter(d=>d.subs.every((_,si)=>state[d.id+"-"+si]&&state[d.id+"-"+si].ok)).length;
+  return {est, n:session.length, ok};
 }
 function endExam(){
   if(!RUN.examOn) return;
@@ -2019,7 +2017,8 @@ function endExam(){
     if(e){
       const lab=e.est>=6?"段階6相当（かなり高い）":e.est>=5.5?"段階5〜6の間":e.est>=5?"段階5相当":e.est>=4.5?"段階4〜5の間":e.est>=4?"段階4相当":"段階4より下";
       RUN.note.unshift("推定段階："+lab+"（"+e.est.toFixed(1)+"）／解いた問題 "+e.n+"題・全問正解 "+e.ok+"題／難易度の推移（段階）："+AD.path.join("→"));
-      RUN.note.push("※推定段階は、後半に出た問題の段階と正誤から出した目安です（段階4〜6の問題だけで推定。本物の採点方法は公表されていません）。");
+      RUN.note.push("推定の移り変わり："+AD.hist.map(x=>x.toFixed(1)).join("→"));
+      RUN.note.push("※推定段階は、本番と同じ考え方（項目反応理論：どの難しさの問題に正解・不正解したか）で、全小問の正誤から出した目安です。問題集の段階4〜6の問題だけで推定しているので、本物のSPIの段階とは一致しません。");
     }
     AD.on=false;
   }
@@ -2031,7 +2030,18 @@ function endExam(){
 }
 let CARD_BUILDER=null;
 /* ---------- 模擬試験（本番と同じ形式）：正答で難易度が変わり、全体の時間で終わる ---------- */
-const AD={on:false, L:4, maxL:6, minL:4, path:[], mock:null, ratio:{"推論":0.4,"計算":0.5,"図表の読み取り":0.1}, cap:40};
+const AD={on:false, L:4, maxL:6, minL:4, path:[], mock:null, ratio:{"推論":0.4,"計算":0.5,"図表の読み取り":0.1}, cap:40, start:[5,4,6], theta:4.5, hist:[]};
+// 項目反応理論（1パラメタ）にならった能力推定：問題の段階を「難しさ」とみなし、全小問の正誤から能力（段階のものさし）を推定する
+function estTheta(){
+  const resp=[]; session.forEach(d=>d.subs.forEach((_,si)=>{ const v=state[d.id+"-"+si]; if(v&&v.done) resp.push({b:d.level, ok:v.ok}); }));
+  let best=4.5, bv=-1e18;
+  for(let t=3; t<=7.0001; t+=0.05){
+    let lp=-((t-4.5)*(t-4.5))/2;   // 事前分布：平均4.5・ばらつき1
+    resp.forEach(r=>{ const p=1/(1+Math.exp(-1.7*(t-r.b))); lp+=Math.log(r.ok?p:1-p); });
+    if(lp>bv){ bv=lp; best=t; }
+  }
+  return best;
+}
 function pickAdaptive(group, L, exclude){
   const pool=freshFirst(shuffle(ALL.filter(d=>d.group===group && !exclude.has(d.id) && !skipOk(d))));
   const pool2=pool.length?pool:freshFirst(shuffle(ALL.filter(d=>d.group===group && !exclude.has(d.id))));
@@ -2050,9 +2060,9 @@ function nextGroup(){
   return best;
 }
 function realNext(){
-  const d=session[cur];
-  const ok=d.subs.every((_,si)=>state[d.id+"-"+si]&&state[d.id+"-"+si].ok);
-  AD.L = ok ? Math.min(AD.L+1, AD.maxL) : Math.max(AD.L-1, AD.minL);
+  AD.theta=estTheta(); AD.hist.push(AD.theta);
+  const k=session.length; // 次は k+1 問目
+  AD.L = k<AD.start.length ? AD.start[k] : Math.min(AD.maxL, Math.max(AD.minL, Math.round(AD.theta)));
   if(totalUsed()>=RUN.total || session.length>=AD.cap){ endExam(); showSummary(true); return; }
   const ex=new Set(session.map(x=>x.id));
   let nd=null;
