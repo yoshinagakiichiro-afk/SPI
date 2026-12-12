@@ -76,6 +76,12 @@ table.data th,table.data td{border:1px solid var(--rule);padding:4px 14px;text-a
 table.data th{background:var(--paper);font-weight:700}
 .card{min-width:0;max-width:100%}.list{min-width:0}.card div[style*="overflow-x"]{max-width:100%}
 .result p.bekkai{border-top:1px dashed var(--rule);padding-top:6px;margin-top:8px}
+.qtabs{display:flex;gap:6px;margin:14px 0 0;border-bottom:2px solid var(--ink,#1f2a37)}
+.qtab{min-width:44px;padding:6px 12px;border:1px solid #cbd5e1;border-bottom:none;border-radius:8px 8px 0 0;background:#f1f5f9;font:inherit;font-weight:700;cursor:pointer;color:#475569;position:relative}
+.qtab.on{background:var(--ink,#1f2a37);color:#fff;border-color:var(--ink,#1f2a37)}
+.qtab.ans::after{content:"";position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:#94a3b8}
+.qtab.ok::after{background:#3ca46a}.qtab.ng::after{background:#d2463c}
+.qtab-box>.sub{margin-top:0;border-top:none}
 .tbl-title{margin:10px 0 0;font-weight:700;font-size:.9rem}
 .card table.data th,.card table.data td{padding:3px 6px;white-space:nowrap;font-size:.82rem}
 .sub{border-top:1px dashed var(--rule);margin-top:12px;padding-top:12px}
@@ -1631,7 +1637,7 @@ const MOCKS = [
   {key:"real", name:"模擬試験（本番と同じ形式）", desc:"非言語20分・1問ごとの時間メーターと全体の残り時間・正解すると難しく、まちがえるとやさしくなる・問題数は解くペースで変わる・最後に推定段階", real:true, limit:"auto", exam:true, total:1200}
 ];
 function buildMock(m){
-  const pool=freshFirst(shuffle(ALL.filter(d=>!skipOk(d))));
+  const pool=freshFirst(shuffle(ALL.filter(d=>!skipOk(d) && d.subs.length<4)));
   const out=[], used=new Set();
   if(m.cats){
     Object.entries(m.cats).forEach(([c,k])=>{
@@ -1708,6 +1714,7 @@ function updateScore(){
     if(ks.every(v=>v&&v.done)){ logged.add(d.id); logResult(d.id, ks.every(v=>v.ok)); }
   });
   markJump();
+  cards.forEach(c=>c._refreshTabs&&c._refreshTabs());
   if(RUN.examOn) return;
   if(finished && !finalShown){ finalShown=true; showSummary(true); }
   else if(!document.getElementById("summary").hidden){ showSummary(false); }
@@ -2048,8 +2055,10 @@ function estTheta(){
   return best;
 }
 function pickAdaptive(group, L, exclude){
-  const pool=freshFirst(shuffle(ALL.filter(d=>d.group===group && !exclude.has(d.id) && !skipOk(d))));
-  const pool2=pool.length?pool:freshFirst(shuffle(ALL.filter(d=>d.group===group && !exclude.has(d.id))));
+  // 4タブ（4問組）の大問は本番では高得点の人に出やすいと言われるので、推定が高いときだけ出す
+  const tabsOk=d=>d.subs.length<4 || AD.theta>=5.5;
+  const pool=freshFirst(shuffle(ALL.filter(d=>d.group===group && !exclude.has(d.id) && !skipOk(d) && tabsOk(d))));
+  const pool2=pool.length?pool:freshFirst(shuffle(ALL.filter(d=>d.group===group && !exclude.has(d.id) && tabsOk(d))));
   for(const dist of [0,1,2]){
     for(const lv of (dist===0?[L]:[L-dist, L+dist])){
       const hit=pool2.find(d=>d.level===lv); if(hit) return hit;
@@ -2099,7 +2108,7 @@ function renderQuiz(){
     { const ms=missDates(d.id); if(ms.length) head.append(el("span",{class:"miss meta",text:"ミス "+ms.join("・")})); }
     { const oc=okCount(d.id); if(oc) head.append(el("span",{class:"okb meta",text:"正解 "+oc+"回"+(streak(d.id)?"（直近"+streak(d.id)+"連続）":"")})); }
     card.append(head);
-    if(d.subs.length>1) card.append(el("p",{class:"kumi",text:"この問題は"+d.subs.length+"問組です"}));
+    if(d.subs.length>1) card.append(el("p",{class:"kumi",text:"この問題は"+d.subs.length+"問組です（下の番号のタブで設問を切り替え）"}));
     card.append(el("p",{class:"stem",text:d.stem}));
     if(d.tables) d.tables.forEach(tb=>{
       const t=el("table",{class:"data"});
@@ -2123,7 +2132,19 @@ function renderQuiz(){
     card._finish=()=>{ if(!RUN.examOn){ retry.style.display="inline"; reveal(); } updateScore(); };
     const subs=d.subs.map((s,si)=>buildSub(s, d.id+"-"+si, !multi && !RUN.exam, ()=>{ if(!RUN.examOn){ retry.style.display="inline"; reveal(); } updateScore(); },
       {order:n, si, pid:d.id, code:d.code, label:d.group+"・"+d.cat+"・段階"+d.level, sub:multi?"("+(si+1)+")":""}));
-    subs.forEach(a=>card.append(a.wrap));
+    if(subs.length>1){
+      // 本番と同じく、組問題は設問をタブで切り替える（問題文・表はいつも見える）
+      const tabs=el("div",{class:"qtabs",role:"tablist"});
+      const btns=subs.map((sub,si)=>{ const b=el("button",{type:"button",class:"qtab",text:String(si+1),role:"tab"}); b.addEventListener("click",()=>showTab(si)); tabs.append(b); return b; });
+      const box=el("div",{class:"qtab-box"});
+      subs.forEach(sub=>box.append(sub.wrap));
+      const refresh=()=>btns.forEach((b,si)=>{ const v=state[d.id+"-"+si]; b.classList.toggle("ans", subs[si].isAnswered() || !!(v&&v.done)); b.classList.toggle("ok", !RUN.examOn && !!(v&&v.done&&v.ok)); b.classList.toggle("ng", !RUN.examOn && !!(v&&v.done&&!v.ok)); });
+      const showTab=si=>{ subs.forEach((sub,k)=>sub.wrap.hidden=(k!==si)); btns.forEach((b,k)=>{ b.classList.toggle("on",k===si); b.setAttribute("aria-selected",k===si?"true":"false"); }); card._tab=si; refresh(); };
+      box.addEventListener("click",()=>setTimeout(refresh,0));
+      card._refreshTabs=refresh;
+      card.append(tabs, box);
+      showTab(0);
+    } else subs.forEach(a=>card.append(a.wrap));
     card._subs=subs;
     if(RUN.exam){
       const bar=el("div",{class:"card-check"});
