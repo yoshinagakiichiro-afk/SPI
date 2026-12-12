@@ -206,10 +206,14 @@ select:disabled{opacity:.5}
     <div class="row">
       <label for="tl-mock"><input type="checkbox" id="tl-mock" checked><span>模擬テストは本番風にする（本番目安の制限時間＋最後にまとめて答え合わせ）</span></label>
     </div>
-    <p class="note" style="margin-top:4px">残り時間は数字ではなく、本番のようにメーターで表示します（緑→黄→オレンジ→赤と減っていきます）。「本番目安」は1小問あたり 段階4＝45秒・段階5＝60秒・段階6＝80秒 で、組問題は小問の数だけ足します。段階4は余裕をもって解き終えたいので短めにしています（本番の正確な時間は公開されていないので、あくまで目安）。時間切れになると、その問題は未回答のまま答えが確定し、不正解として記録されます。<br>「最後にまとめて」は本番と同じく、答えると次の問題へ進み、前の問題には戻れません。正解・不正解は最後に表示されます（単元・難易度の表示も最後まで隠れます）。</p>
+    <div class="row">
+      <label for="adapt"><input type="checkbox" id="adapt" checked><span>模擬テストは、正解すると次の問題が難しく、まちがえるとやさしくなる（本番のように答え方で難易度が変わる）</span></label>
+    </div>
+    <p class="note" style="margin-top:4px">残り時間は数字ではなく、本番のようにメーターで表示します（緑→黄→オレンジ→赤と減っていきます）。「本番目安」は1小問あたり 段階4＝60秒・段階5＝75秒・段階6＝90秒 で、組問題は小問の数だけ足します（本番の正確な時間は公開されていないので、あくまで目安）。段階4はメーターが黄色のうちに解き終えるのを目標にしてください。時間切れになると、その問題は未回答のまま答えが確定し、不正解として記録されます。<br>「最後にまとめて」は本番と同じく、答えると次の問題へ進み、前の問題には戻れません。正解・不正解は最後に表示されます（単元・難易度の表示も最後まで隠れます）。</p>
   </div>
   <div class="panel mock-panel" style="margin-top:16px">
     <h2>模擬テスト</h2>
+    <p class="note" style="margin:0 0 8px">上の「正答で難易度が変わる」がオンのときは、段階4から始まり（実戦模試は段階5から）、1問正解するごとに1段階上がり、まちがえると1段階下がります。下の段階の内訳は目安で、実際は答え方で変わります。結果には難易度の推移が出ます。</p>
     <p class="range">問題数と難易度のバランスを調整したセットです。押すとすぐに始まり、毎回ちがう問題がランダムに選ばれます。</p>
     <div class="mocks" id="mocks"></div>
   </div>
@@ -1645,8 +1649,17 @@ function buildMock(m){
 function startMock(m){
   setRun(true);
   session=buildMock(m);
+  AD.on = RUN.exam && !m.cats && document.getElementById("adapt").checked;
+  if(AD.on){
+    AD.mock=m; AD.minL=4; AD.maxL=6; AD.L=(m.lv&&m.lv[4]<m.lv[5])?5:4; AD.path=[];
+    // 最初の1問を開始レベルにそろえる
+    const ex=new Set(session.slice(1).map(x=>x.id));
+    const first=pickAdaptive(session[0].group, AD.L, ex); if(first) session[0]=first;
+    AD.path.push(session[0].level);
+    RUN.label+="／正答で難易度が変わる";
+  }
   const lv={4:0,5:0,6:0}; session.forEach(d=>lv[d.level]++);
-  document.getElementById("range").textContent="模擬テスト："+m.name+"（"+session.length+"題・段階4×"+lv[4]+"、段階5×"+lv[5]+"、段階6×"+lv[6]+"）"+RUN.label;
+  document.getElementById("range").textContent="模擬テスト："+m.name+"（"+session.length+"題"+(AD.on?"":"・段階4×"+lv[4]+"、段階5×"+lv[5]+"、段階6×"+lv[6])+"）"+RUN.label;
   document.getElementById("start").hidden=true;
   document.getElementById("quiz").hidden=false;
   renderQuiz();
@@ -1669,7 +1682,7 @@ function startQuiz(){
   window.scrollTo(0,0);
 }
 function backToStart(){
-  stopTimer(); RUN.examOn=false; document.getElementById("timer").hidden=true;
+  stopTimer(); RUN.examOn=false; AD.on=false; document.getElementById("timer").hidden=true;
   document.getElementById("quiz").hidden=true;
   document.getElementById("start").hidden=false;
   window.scrollTo(0,0);
@@ -1896,7 +1909,7 @@ function buildSub(s, key, immediate, onGraded, meta){
   return api;
 }
 const RUN={limit:"off", exam:false, examOn:false, label:""};
-const LV_SEC={4:45,5:60,6:80};
+const LV_SEC={4:60,5:75,6:90};
 function limitOf(d){ if(RUN.limit==="off") return 0; const n=d.subs.length; return RUN.limit==="auto" ? d.subs.length*(LV_SEC[d.level]||60) : n*Number(RUN.limit); }
 function setRun(isMock){
   const mockExam=isMock && document.getElementById("tl-mock").checked;
@@ -1950,15 +1963,49 @@ function timeUp(card){
 }
 function examAdvance(){
   if(cur>=cards.length-1){ endExam(); showSummary(true); }
-  else go(cur+1);
+  else { adaptAfter(cur); go(cur+1); }
 }
 function endExam(){
   if(!RUN.examOn) return;
   RUN.examOn=false; stopTimer();
+  if(AD.on){
+    const lv={4:0,5:0,6:0}; session.forEach(d=>lv[d.level]++);
+    document.getElementById("range").textContent="模擬テスト："+AD.mock.name+"（"+session.length+"題・段階4×"+lv[4]+"、段階5×"+lv[5]+"、段階6×"+lv[6]+"）"+RUN.label+"／難易度の推移（段階）："+AD.path.join("→");
+    AD.on=false;
+  }
   document.getElementById("quiz").classList.remove("exam-on");
   cards.forEach(c=>{ c.classList.remove("hide-meta"); const b=c.querySelector(".exam-next"); if(b) b.remove(); if(c._retry && cardDone(c)) c._retry.style.display="inline"; });
   document.getElementById("next").disabled=false;
   go(cur); updateScore();
+}
+let CARD_BUILDER=null;
+/* ---------- 正答で難易度が変わる模試 ---------- */
+const AD={on:false, L:4, maxL:6, minL:4, path:[], mock:null};
+function pickAdaptive(group, L, exclude){
+  const pool=freshFirst(shuffle(ALL.filter(d=>d.group===group && !exclude.has(d.id) && !skipOk(d))));
+  const pool2=pool.length?pool:freshFirst(shuffle(ALL.filter(d=>d.group===group && !exclude.has(d.id))));
+  for(const dist of [0,1,2]){
+    for(const lv of (dist===0?[L]:[L-dist, L+dist])){
+      const hit=pool2.find(d=>d.level===lv); if(hit) return hit;
+    }
+  }
+  return null;
+}
+function adaptAfter(i){
+  if(!AD.on) return;
+  const d=session[i], ks=d.subs.map((_,si)=>state[d.id+"-"+si]);
+  const ok=ks.every(v=>v&&v.ok);
+  AD.L = ok ? Math.min(AD.L+1, AD.maxL) : Math.max(AD.L-1, AD.minL);
+  if(i+1>=session.length) return;
+  const exclude=new Set(session.slice(0,i+1).map(x=>x.id).concat(session.slice(i+2).map(x=>x.id)));
+  const nd=pickAdaptive(session[i+1].group, AD.L, exclude);
+  if(nd && nd.id!==session[i+1].id){
+    session[i+1]=nd;
+    const nc=CARD_BUILDER(nd,i+1);
+    document.getElementById("list").replaceChild(nc, cards[i+1]);
+    cards[i+1]=nc;
+  }
+  AD.path.push(session[i+1].level);
 }
 let logged=new Set();
 function renderQuiz(){
@@ -1968,7 +2015,7 @@ function renderQuiz(){
   const list=document.getElementById("list");
   list.innerHTML="";
   for(const k in state) delete state[k];
-  session.forEach((d,n)=>{
+  const buildCard=(d,n)=>{
     const card=el("article",{class:"card",id:"q-"+d.id});
     const head=el("div",{class:"card-head"},
       el("span",{class:"qno",text:"第"+(n+1)+"問"}),
@@ -2045,8 +2092,10 @@ function renderQuiz(){
       retry.addEventListener("click",()=>{ subs.forEach(a=>a.reset()); retry.style.display="none"; card._left=card._limit; card._timeout=false; { const t=card.querySelector(".tout"); if(t) t.remove(); } updateScore(); startTimer(card); });
       card.append(retry);
     }
-    list.append(card);
-  });
+    return card;
+  };
+  CARD_BUILDER=buildCard;
+  session.forEach((d,n)=>list.append(buildCard(d,n)));
   cards=[...list.children];
   document.getElementById("quiz").classList.toggle("exam-on",RUN.examOn);
   const jump=document.getElementById("jump"); jump.innerHTML="";
