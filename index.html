@@ -1733,6 +1733,20 @@ function showSummary(scroll){
   }
   const okCodes=session.filter(d=>d.subs.every((_,si)=>state[d.id+"-"+si]&&state[d.id+"-"+si].done&&state[d.id+"-"+si].ok)).map(d=>d.code);
   lines.push("【正解】"+(okCodes.length?okCodes.join("・"):"なし"));
+  const recs=cards.map((c,n)=>({c,n,d:session[n]})).filter(x=>x.c._rec);
+  if(recs.length){
+    const anyLimit=recs.some(x=>x.c._limit);
+    lines.push("【解答時間】"+(anyLimit?"（色＝答えたときのメーターの色）":""));
+    let tot=0; const zc={};
+    recs.forEach(x=>{
+      const r=x.c._rec, d=x.d; tot+=r.sec; if(r.zone) zc[r.zone]=(zc[r.zone]||0)+1;
+      const ok=d.subs.every((_,si)=>state[d.id+"-"+si]&&state[d.id+"-"+si].ok);
+      const mm=r.sec>=60?Math.floor(r.sec/60)+"分"+String(r.sec%60).padStart(2,"0")+"秒":r.sec+"秒";
+      lines.push("第"+(x.n+1)+"問 No."+d.code+"（段階"+d.level+"）"+mm+(r.zone?"・"+r.zone:"")+"・"+(ok?"○":"×"));
+    });
+    const mm=tot>=60?Math.floor(tot/60)+"分"+String(tot%60).padStart(2,"0")+"秒":tot+"秒";
+    lines.push("合計 "+mm+"（1問平均 "+Math.round(tot/recs.length)+"秒）"+(anyLimit?"　色の内訳："+["緑","黄","オレンジ","赤","時間切れ"].filter(z=>zc[z]).map(z=>z+zc[z]+"問").join("・"):""));
+  }
   const text=lines.join("\n");
   const panel=document.getElementById("summary");
   panel.hidden=false;
@@ -1934,17 +1948,28 @@ function drawTimer(card){
   document.getElementById("tleft").textContent=done?(card._timeout?"時間切れ":"解答済み"):"";
   t.setAttribute("aria-label","残り時間のメーター");
 }
+function zoneOf(card){
+  if(!card._limit) return "";
+  if(card._timeout) return "時間切れ";
+  const r=Math.max(0,card._limit-card._spent)/card._limit;
+  return r>0.55?"緑":r>0.3?"黄":r>0.12?"オレンジ":"赤";
+}
+function recordDone(card){
+  if(card._rec) return;
+  card._rec={sec:Math.round(card._spent), zone:zoneOf(card)};
+}
 function startTimer(card){
   stopTimer();
-  if(!card._limit){ drawTimer(null); return; }
-  drawTimer(card);
-  if(cardDone(card)) return;
+  if(!card){ drawTimer(null); return; }
+  drawTimer(card._limit?card:null);
+  if(cardDone(card)){ recordDone(card); return; }
   TM.card=card; let last=Date.now();
   TM.id=setInterval(()=>{
-    const now=Date.now(); card._left-=(now-last)/1000; last=now;
-    if(cardDone(card)){ stopTimer(); drawTimer(card); return; }
-    if(card._left<=0){ card._left=0; stopTimer(); timeUp(card); drawTimer(card); return; }
-    drawTimer(card);
+    const now=Date.now(); card._spent+=(now-last)/1000; last=now;
+    if(card._limit) card._left=card._limit-card._spent;
+    if(cardDone(card)){ recordDone(card); stopTimer(); if(card._limit) drawTimer(card); return; }
+    if(card._limit && card._left<=0){ card._left=0; card._spent=card._limit; stopTimer(); timeUp(card); recordDone(card); drawTimer(card); return; }
+    if(card._limit) drawTimer(card);
   },250);
 }
 function timeUp(card){
@@ -2047,7 +2072,7 @@ function renderQuiz(){
     const retry=el("button",{class:"retry",type:"button",text:"もう一度解く"});
     retry.style.display="none";
     if(RUN.exam) card.classList.add("hide-meta");
-    card._pid=d.id; card._limit=limitOf(d); card._left=card._limit; card._retry=retry;
+    card._pid=d.id; card._limit=limitOf(d); card._left=card._limit; card._spent=0; card._rec=null; card._retry=retry;
     card._finish=()=>{ if(!RUN.examOn){ retry.style.display="inline"; reveal(); } updateScore(); };
     const subs=d.subs.map((s,si)=>buildSub(s, d.id+"-"+si, !multi && !RUN.exam, ()=>{ if(!RUN.examOn){ retry.style.display="inline"; reveal(); } updateScore(); },
       {order:n, si, pid:d.id, code:d.code, label:d.group+"・"+d.cat+"・段階"+d.level, sub:multi?"("+(si+1)+")":""}));
@@ -2059,11 +2084,11 @@ function renderQuiz(){
       nb.addEventListener("click",()=>{
         if(!RUN.examOn) return;
         subs.forEach((a,si)=>{ const key=d.id+"-"+si; if(state[key]&&state[key].done) return; if(!a.isAnswered()){ const g=a.wrap.querySelector(".giveup"); if(g) g.click(); } if(!(state[key]&&state[key].done)) a.grade(); });
-        stopTimer(); updateScore(); examAdvance();
+        if(TM.card===card){ /* 直前の経過分を反映 */ } recordDone(card); stopTimer(); updateScore(); examAdvance();
       });
       bar.append(el("span",{class:"msg",text:"答えたら押してください（未回答のまま進むと不正解になります）。"}), nb);
       card.append(bar);
-      retry.addEventListener("click",()=>{ subs.forEach(a=>a.reset()); card._left=card._limit; card._timeout=false; const t=card.querySelector(".tout"); if(t) t.remove(); retry.style.display="none"; updateScore(); startTimer(card); });
+      retry.addEventListener("click",()=>{ subs.forEach(a=>a.reset()); card._left=card._limit; card._spent=0; card._rec=null; card._timeout=false; const t=card.querySelector(".tout"); if(t) t.remove(); retry.style.display="none"; updateScore(); startTimer(card); });
       card.append(retry);
     } else if(multi){
       const bar=el("div",{class:"card-check"});
@@ -2084,12 +2109,12 @@ function renderQuiz(){
       retry.addEventListener("click",()=>{
         subs.forEach(a=>a.reset());
         btn.style.display=""; total.textContent=""; msg.textContent=hint;
-        retry.style.display="none"; card._left=card._limit; card._timeout=false; { const t=card.querySelector(".tout"); if(t) t.remove(); } updateScore(); startTimer(card);
+        retry.style.display="none"; card._left=card._limit; card._spent=0; card._rec=null; card._timeout=false; { const t=card.querySelector(".tout"); if(t) t.remove(); } updateScore(); startTimer(card);
       });
       bar.append(btn, msg, total, retry);
       card.append(bar);
     } else {
-      retry.addEventListener("click",()=>{ subs.forEach(a=>a.reset()); retry.style.display="none"; card._left=card._limit; card._timeout=false; { const t=card.querySelector(".tout"); if(t) t.remove(); } updateScore(); startTimer(card); });
+      retry.addEventListener("click",()=>{ subs.forEach(a=>a.reset()); retry.style.display="none"; card._left=card._limit; card._spent=0; card._rec=null; card._timeout=false; { const t=card.querySelector(".tout"); if(t) t.remove(); } updateScore(); startTimer(card); });
       card.append(retry);
     }
     return card;
