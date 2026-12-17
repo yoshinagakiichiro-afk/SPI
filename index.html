@@ -66,6 +66,9 @@ h1{font-family:var(--font-display);font-size:1.6rem;margin:0;text-wrap:balance;l
 .card{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:18px 18px 14px}
 .card-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
 .qno{font-family:var(--font-display);font-size:1.15rem}
+.markbtn{margin-left:auto;font:inherit;font-size:.8rem;padding:3px 10px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#475569;cursor:pointer}
+.markbtn.on{background:#fff4d6;border-color:#e0a400;color:#8a5a00;font-weight:700}
+.jump button.marked{box-shadow:inset 0 -3px 0 #e0a400}
 .tag{font-size:.75rem;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:1px 8px}
 .fmt{font-size:.75rem;color:var(--muted)}
 .stem{margin:0 0 6px}
@@ -221,6 +224,7 @@ select:disabled{opacity:.5}
       <button class="btn-ghost" id="sel-all" type="button">すべて選択</button>
       <button class="btn-ghost" id="sel-none" type="button">すべて解除</button>
       <label for="only-miss"><input type="checkbox" id="only-miss"><span>ミスした問題だけ</span></label>
+      <label for="only-mark"><input type="checkbox" id="only-mark"><span>☑ 目印をつけた問題だけ（<span id="mark-n">0</span>題）</span></label>
     </div>
     <div class="row">
       <label for="skip-ok"><input type="checkbox" id="skip-ok"><span>直近</span></label>
@@ -1538,6 +1542,7 @@ function buildStart(){
     cb.addEventListener("change",refreshCount);
   });
   document.getElementById("only-miss").addEventListener("change",refreshCount);
+  document.getElementById("only-mark").addEventListener("change",refreshCount);
   document.getElementById("skip-ok").addEventListener("change",refreshCount);
   document.getElementById("skip-n").addEventListener("change",refreshCount);
   const mb=document.getElementById("mocks");
@@ -1567,6 +1572,17 @@ function setAll(v){
    LOG = { 問題ID: [ {t:時刻(ms), ok:true/false}, ... ] }
    ページに書き込んだ MISSES / OKS（チャットで報告した分）と合わせて使う。
    同じ日・同じ結果の記録は、報告済みの分と重複しているとみなして1回に数える。 */
+/* ---------- ☑ 目印 ----------
+   MARKS：チャットで報告された目印（どの端末でも付く）。MARK_LOCAL：この端末で付けた／外した分（true/false）。
+   この端末で外したものは、MARKS にあっても外れる。 */
+const MARKS = {};
+const MARK_KEY="spi-marks-v1";
+let MARK_LOCAL={};
+try{ MARK_LOCAL=JSON.parse(localStorage.getItem(MARK_KEY)||"{}")||{}; }catch(e){ MARK_LOCAL={}; }
+function isMarked(id){ return (id in MARK_LOCAL) ? !!MARK_LOCAL[id] : !!MARKS[id]; }
+function setMark(id,v){ MARK_LOCAL[id]=!!v; try{ localStorage.setItem(MARK_KEY, JSON.stringify(MARK_LOCAL)); }catch(e){} }
+function markedIds(){ return ALL.filter(d=>isMarked(d.id)).map(d=>d.id); }
+function refreshMarkN(){ const e=document.getElementById("mark-n"); if(e) e.textContent=markedIds().length; }
 const LOG_KEY="spi-log-v1";
 let LOG={};
 try{ LOG=JSON.parse(localStorage.getItem(LOG_KEY)||"{}")||{}; }catch(e){ LOG={}; }
@@ -1610,10 +1626,13 @@ function skipOk(d){
 function selected(){
   const picked=new Set([...document.querySelectorAll(".cat-cb:checked")].map(cb=>cb.dataset.group+"|"+cb.dataset.cat));
   const onlyMiss=document.getElementById("only-miss").checked;
+  const onlyMark=document.getElementById("only-mark").checked;
   const lvs=new Set([...document.querySelectorAll(".lv-cb:checked")].map(cb=>Number(cb.dataset.level)));
-  return ALL.filter(d=>picked.has(d.group+"|"+d.cat) && lvs.has(d.level) && (!onlyMiss || missDates(d.id).length) && !skipOk(d));
+  // 目印だけのときは、連続正解で除く設定は使わない（解けても忘れそうな問題を復習するため）
+  return ALL.filter(d=>picked.has(d.group+"|"+d.cat) && lvs.has(d.level) && (!onlyMiss || missDates(d.id).length) && (!onlyMark || isMarked(d.id)) && (onlyMark || !skipOk(d)));
 }
 function refreshCount(){
+  refreshMarkN();
   const list=selected();
   document.getElementById("count").textContent=list.length+"題（小問 "+subCount(list)+"問）";
   document.getElementById("start-btn").disabled=list.length===0;
@@ -1631,6 +1650,7 @@ function rangeLabel(){
   const lvOn=lvAll.filter(c=>c.checked).map(c=>"段階"+c.dataset.level);
   if(lvOn.length<lvAll.length) s+="／"+lvOn.join("・");
   if(document.getElementById("only-miss").checked) s+="／ミスした問題だけ";
+  if(document.getElementById("only-mark").checked) s+="／☑目印の問題だけ";
   if(document.getElementById("skip-ok").checked) s+="／直近"+document.getElementById("skip-n").value+"回連続正解を除く";
   return s;
 }
@@ -1753,6 +1773,7 @@ function showSummary(scroll){
   }
   const okCodes=session.filter(d=>d.subs.every((_,si)=>state[d.id+"-"+si]&&state[d.id+"-"+si].done&&state[d.id+"-"+si].ok)).map(d=>d.code);
   lines.push("【正解】"+(okCodes.length?okCodes.join("・"):"なし"));
+  { const mk=session.filter(d=>isMarked(d.id)).map(d=>d.code); if(mk.length) lines.push("【☑目印】"+mk.join("・")); }
   const recs=cards.map((c,n)=>({c,n,d:session[n]})).filter(x=>x.c._rec);
   if(recs.length){
     const anyLimit=recs.some(x=>x.c._limit);
@@ -2114,6 +2135,10 @@ function renderQuiz(){
     const reveal=()=>card.classList.remove("hide-meta");
     { const ms=missDates(d.id); if(ms.length) head.append(el("span",{class:"miss meta",text:"ミス "+ms.join("・")})); }
     { const oc=okCount(d.id); if(oc) head.append(el("span",{class:"okb meta",text:"正解 "+oc+"回"+(streak(d.id)?"（直近"+streak(d.id)+"連続）":"")})); }
+    { const mb=el("button",{type:"button",class:"markbtn",title:"目印をつける／外す"});
+      const draw=()=>{ const on=isMarked(d.id); mb.textContent=on?"☑ 目印あり":"☐ 目印"; mb.classList.toggle("on",on); mb.setAttribute("aria-pressed",on?"true":"false"); };
+      mb.addEventListener("click",()=>{ setMark(d.id,!isMarked(d.id)); draw(); markJump(); });
+      draw(); head.append(mb); }
     card.append(head);
     if(d.subs.length>1) card.append(el("p",{class:"kumi",text:"この問題は"+d.subs.length+"問組です（下の番号のタブで設問を切り替え）"}));
     card.append(el("p",{class:"stem",text:d.stem}));
@@ -2224,7 +2249,7 @@ function markJump(){
     const ks=d.subs.map((_,si)=>state[d.id+"-"+si]);
     let c="";
     if(ks.every(v=>v&&v.done)) c=RUN.examOn?"done":(ks.every(v=>v.ok)?"ok":"ng");
-    b.className=c+(n===cur?" cur":"");
+    b.className=c+(n===cur?" cur":"")+(isMarked(d.id)?" marked":"");
   });
 }
 
@@ -2251,7 +2276,7 @@ function openLogBox(mode){
   const box=document.getElementById("log-box"), ta=document.getElementById("log-text");
   box.hidden=false; document.getElementById("log-msg").textContent="";
   if(mode==="export"){
-    ta.value=JSON.stringify({v:1, log:LOG}); ta.readOnly=true;
+    ta.value=JSON.stringify({v:1, log:LOG, marks:MARK_LOCAL}); ta.readOnly=true;
     document.getElementById("log-label").textContent="この文字列をコピーして保存してください。";
     document.getElementById("log-do").textContent="コピーする"; box.dataset.mode="export";
   } else {
@@ -2271,6 +2296,7 @@ document.getElementById("log-do").addEventListener("click",async()=>{
   }
   try{
     const data=JSON.parse(ta.value.trim()); const src=data.log||data; let add=0;
+    if(data.marks && typeof data.marks==="object"){ Object.entries(data.marks).forEach(([id,v])=>{ if(!(id in MARK_LOCAL)){ MARK_LOCAL[id]=!!v; add++; } }); try{ localStorage.setItem(MARK_KEY, JSON.stringify(MARK_LOCAL)); }catch(e){} }
     Object.entries(src).forEach(([id,arr])=>{
       if(!Array.isArray(arr)) return;
       const have=new Set((LOG[id]||[]).map(r=>r.t+"|"+r.ok));
@@ -2281,7 +2307,7 @@ document.getElementById("log-do").addEventListener("click",async()=>{
   }catch(e){ msg.textContent="読み込めませんでした。書き出した文字列をそのまま貼り付けてください。"; }
 });
 logInfo();
-document.getElementById("back").addEventListener("click",logInfo);
+document.getElementById("back").addEventListener("click",()=>{ logInfo(); refreshCount(); });
 document.getElementById("back2").addEventListener("click",logInfo);
 
 /* ---------- オフライン対応（ホーム画面に追加して使う版のみ有効） ---------- */
