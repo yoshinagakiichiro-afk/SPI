@@ -66,6 +66,23 @@ h1{font-family:var(--font-display);font-size:1.6rem;margin:0;text-wrap:balance;l
 .card{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:18px 18px 14px}
 .card-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
 .qno{font-family:var(--font-display);font-size:1.15rem}
+.players h2{margin-bottom:10px}
+.pl-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pl{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:14px 8px;border-radius:14px;border:2px solid #d6dbe3;background:#fff;font:inherit;cursor:pointer;color:var(--ink);transition:transform .12s,border-color .12s,box-shadow .12s}
+.pl:active{transform:scale(.97)}
+.pl.on{border-color:#2b6cb0;box-shadow:0 0 0 3px rgba(43,108,176,.15);background:#f3f8fd}
+.pl.guest.on{border-color:#6b7a90;box-shadow:0 0 0 3px rgba(107,122,144,.18);background:#f5f6f8}
+.pl-av{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.15rem;color:#fff;background:linear-gradient(135deg,#2b6cb0,#4fa3e0)}
+.pl.guest .pl-av{background:linear-gradient(135deg,#6b7a90,#a3adbb)}
+.pl-body{display:flex;flex-direction:column;gap:2px;min-width:0;align-items:center}
+.pl-name{font-size:1.02rem}
+.pl-sub{font-size:.74rem;color:var(--sub)}
+.pl-stat{font-size:.74rem;color:#2b6cb0;font-weight:700}
+.pl.guest .pl-stat{color:#6b7a90}
+.guest-mode .markbtn,.guest-mode #log-panel{display:none}
+.guest-mode label.rec-only{opacity:.45}
+.userchip{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:999px;background:#e8f1fb;color:#2b6cb0;margin-left:6px}
+.guest-mode .userchip{background:#eceff3;color:#56627a}
 .markbtn{margin-left:auto;font:inherit;font-size:.8rem;padding:3px 10px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#475569;cursor:pointer}
 .markbtn.on{background:#fff4d6;border-color:#e0a400;color:#8a5a00;font-weight:700}
 .jump button.marked{box-shadow:inset 0 -3px 0 #e0a400}
@@ -193,6 +210,19 @@ select:disabled{opacity:.5}
 </header>
 
 <section id="start" aria-labelledby="start-h">
+  <div class="panel players" id="player-panel">
+    <h2>だれが解く？</h2>
+    <div class="pl-row">
+      <button type="button" class="pl" data-user="yoshinaga" aria-pressed="false">
+        <span class="pl-av">よ</span>
+        <span class="pl-body"><b class="pl-name">よしなが</b><span class="pl-sub">記録する</span><span class="pl-stat" id="pl-stat"></span></span>
+      </button>
+      <button type="button" class="pl guest" data-user="guest" aria-pressed="false">
+        <span class="pl-av">G</span>
+        <span class="pl-body"><b class="pl-name">ゲスト</b><span class="pl-sub">記録しない</span><span class="pl-stat">お試しモード</span></span>
+      </button>
+    </div>
+  </div>
   <p class="note" style="margin:0 0 12px">順列・組合せ・確率で迷ったら → <a id="guide-link" href="https://claude.ai/artifact/A3U5AAX8heUeTiwQFHZoBY" target="_blank" rel="noopener">図解ガイド</a>／<a id="drill-link" href="https://claude.ai/artifact/V9cKMBpNiRG6Gay9HJfWj5" target="_blank" rel="noopener">練習ドリル</a></p>
   <div class="panel" id="exam-panel">
     <h2>ふだんの練習の解き方</h2>
@@ -223,11 +253,11 @@ select:disabled{opacity:.5}
     <div class="row">
       <button class="btn-ghost" id="sel-all" type="button">すべて選択</button>
       <button class="btn-ghost" id="sel-none" type="button">すべて解除</button>
-      <label for="only-miss"><input type="checkbox" id="only-miss"><span>ミスした問題だけ</span></label>
-      <label for="only-mark"><input type="checkbox" id="only-mark"><span>☑ 目印をつけた問題だけ（<span id="mark-n">0</span>題）</span></label>
+      <label for="only-miss" class="rec-only"><input type="checkbox" id="only-miss"><span>ミスした問題だけ</span></label>
+      <label for="only-mark" class="rec-only"><input type="checkbox" id="only-mark"><span>☑ 目印をつけた問題だけ（<span id="mark-n">0</span>題）</span></label>
     </div>
     <div class="row">
-      <label for="skip-ok"><input type="checkbox" id="skip-ok"><span>直近</span></label>
+      <label for="skip-ok" class="rec-only"><input type="checkbox" id="skip-ok"><span>直近</span></label>
       <select id="skip-n" aria-label="連続正解の回数"><option value="2" selected>2回</option><option value="3">3回</option><option value="1">1回</option></select>
       <span>続けて正解した問題を除く（模擬テストにも反映）</span>
     </div>
@@ -283,6 +313,7 @@ select:disabled{opacity:.5}
     <button class="btn-reset" id="reset" type="button">この範囲をやり直す</button>
     <button class="btn-reset" id="back" type="button">範囲を選び直す</button>
   </div>
+  <p class="range" style="margin-bottom:0"><span class="userchip" id="userchip"></span></p>
   <p class="range" id="range"></p>
   <div class="jump" id="jump" aria-label="問題へ移動"></div>
   <div class="ttotal" id="ttotal" hidden><span>全体</span><div class="tbar"><i id="ttotal-i"></i></div></div>
@@ -1572,6 +1603,12 @@ function setAll(v){
    LOG = { 問題ID: [ {t:時刻(ms), ok:true/false}, ... ] }
    ページに書き込んだ MISSES / OKS（チャットで報告した分）と合わせて使う。
    同じ日・同じ結果の記録は、報告済みの分と重複しているとみなして1回に数える。 */
+/* ---------- プレイヤー（よしなが＝記録する／ゲスト＝記録しない） ---------- */
+const USER_KEY="spi-user-v1";
+let USER="yoshinaga";
+try{ USER=localStorage.getItem(USER_KEY)||"yoshinaga"; }catch(e){}
+const isGuest=()=>USER==="guest";
+const USER_NAME={yoshinaga:"よしなが",guest:"ゲスト"};
 /* ---------- ☑ 目印 ----------
    MARKS：チャットで報告された目印（どの端末でも付く）。MARK_LOCAL：この端末で付けた／外した分（true/false）。
    この端末で外したものは、MARKS にあっても外れる。 */
@@ -1579,7 +1616,7 @@ const MARKS = {};
 const MARK_KEY="spi-marks-v1";
 let MARK_LOCAL={};
 try{ MARK_LOCAL=JSON.parse(localStorage.getItem(MARK_KEY)||"{}")||{}; }catch(e){ MARK_LOCAL={}; }
-function isMarked(id){ return (id in MARK_LOCAL) ? !!MARK_LOCAL[id] : !!MARKS[id]; }
+function isMarked(id){ if(isGuest()) return false; return (id in MARK_LOCAL) ? !!MARK_LOCAL[id] : !!MARKS[id]; }
 function setMark(id,v){ MARK_LOCAL[id]=!!v; try{ localStorage.setItem(MARK_KEY, JSON.stringify(MARK_LOCAL)); }catch(e){} }
 function markedIds(){ return ALL.filter(d=>isMarked(d.id)).map(d=>d.id); }
 function refreshMarkN(){ const e=document.getElementById("mark-n"); if(e) e.textContent=markedIds().length; }
@@ -1590,6 +1627,7 @@ function saveLog(){ try{ localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); ret
 function md(t){ const d=new Date(t); return (d.getMonth()+1)+"/"+d.getDate(); }
 function events(id){
   // [並べ替え用キー, 表示用の日付, ○か×]
+  if(isGuest()) return [];
   const ev=[], used={};
   const yr=2026;
   const keyOf=t=>{ const m=String(t).match(/(\d+)\/(\d+)/); return m?new Date(yr,Number(m[1])-1,Number(m[2])).getTime():0; };
@@ -1615,6 +1653,7 @@ function hist(id){ return events(id).map(e=>e[2]).join(""); }
 function missDates(id){ return events(id).filter(e=>e[2]==="×").map(e=>e[1]); }
 function okCount(id){ return events(id).filter(e=>e[2]==="○").length; }
 function logResult(id, ok){
+  if(isGuest()) return;
   (LOG[id]=LOG[id]||[]).push({t:Date.now(), ok:!!ok});
   saveLog();
 }
@@ -1757,6 +1796,7 @@ function showSummary(scroll){
   const finished=keys.length>=total;
   const lines=[];
   lines.push("SPI非言語 問題集 結果（"+fmtDate()+(finished?" 終了":" 中断")+"）");
+  lines.push("プレイヤー："+USER_NAME[USER]+(isGuest()?"（記録しない・この結果は記録に入れないでください）":""));
   lines.push(document.getElementById("range").textContent);
   (RUN.note||[]).forEach(t=>lines.push(t));
   const gN=wrong.filter(v=>v.giveup).length;
@@ -2119,6 +2159,7 @@ function realNext(){
 let logged=new Set();
 function renderQuiz(){
   RUN.examOn=RUN.exam; stopTimer();
+  { const c=document.getElementById("userchip"); if(c) c.textContent=(isGuest()?"ゲスト（記録しない）":"よしなが"); }
   summaryShown=false; finalShown=false; logged=new Set();
   document.getElementById("summary").hidden=true;
   const list=document.getElementById("list");
@@ -2306,6 +2347,21 @@ document.getElementById("log-do").addEventListener("click",async()=>{
     saveLog(); logInfo(); refreshCount(); msg.textContent=add+"件を読み込みました。";
   }catch(e){ msg.textContent="読み込めませんでした。書き出した文字列をそのまま貼り付けてください。"; }
 });
+function plStat(){
+  let n=0, ok=0, days=new Set();
+  Object.values(LOG).forEach(a=>{ n+=a.length; ok+=a.filter(r=>r.ok).length; a.forEach(r=>days.add(md(r.t))); });
+  const e=document.getElementById("pl-stat");
+  if(e) e.textContent = n ? (n+"問・正解率"+Math.round(ok*100/n)+"％") : "記録はこれから";
+}
+function applyUser(u){
+  USER=u; try{ localStorage.setItem(USER_KEY,u); }catch(e){}
+  document.body.classList.toggle("guest-mode", isGuest());
+  document.querySelectorAll(".pl").forEach(b=>{ const on=b.dataset.user===u; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false"); });
+  ["only-miss","only-mark","skip-ok"].forEach(id=>{ const c=document.getElementById(id); if(!c) return; if(isGuest()) c.checked=false; c.disabled=isGuest(); });
+  plStat(); refreshCount();
+}
+document.querySelectorAll(".pl").forEach(b=>b.addEventListener("click",()=>applyUser(b.dataset.user)));
+applyUser(USER);
 logInfo();
 document.getElementById("back").addEventListener("click",()=>{ logInfo(); refreshCount(); });
 document.getElementById("back2").addEventListener("click",logInfo);
