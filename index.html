@@ -214,6 +214,20 @@ select:disabled{opacity:.5}
 .timer .tleft{font-weight:700;font-size:.85rem;text-align:right}.timer .tleft:empty{display:none}
 .timer.done .tbar{filter:grayscale(1)}
 .exam-next{margin-left:auto}
+#work{display:grid;gap:14px;margin-top:14px}#work-body{display:grid;gap:14px}.mode-seg{margin-top:14px}
+.wk-sm,.wk-sub,.wk-big,.wk-aim{margin:0}.wk-sm{font-size:.84rem;color:var(--muted)}.wk-big{font-size:1.3rem;font-weight:700}.wk-sub{font-size:.95rem}
+#log-panel{margin-top:14px}.wk-goal,.wk-next,.wk-done{gap:8px}.wk-next{border:2px solid var(--accent)}.wk-go{width:100%}.wk-rev{padding:9px}
+.wk-bar{height:10px;border-radius:5px;background:var(--rule);overflow:hidden}.wk-bar i{display:block;height:100%;background:var(--accent)}
+.wk-unit{border-top:1px solid var(--rule);padding:4px 0}.wk-unit summary{display:flex;gap:8px;align-items:center;padding:9px 0;cursor:pointer;list-style:none}.wk-unit summary::-webkit-details-marker{display:none}
+.wk-nm{font-weight:700}.wk-unit .wk-st{margin-left:auto;font-size:.84rem;color:var(--muted);white-space:nowrap}.wk-unit.ok summary .wk-st{color:var(--ok);font-weight:700}
+.wk-tag{font-size:.74rem;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}.wk-tag.web{background:var(--paper);color:var(--muted)}
+.wk-aim{font-size:.88rem;color:var(--muted);padding-bottom:8px}
+.wk-step{display:flex;width:100%;gap:8px;text-align:left;font:inherit;font-size:.95rem;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:9px 12px;margin-bottom:6px;cursor:pointer}
+.wk-step.done{color:var(--muted);background:var(--paper)}.wk-step.now{border:2px solid var(--accent);font-weight:700}
+.wk-key{background:var(--accent-soft);border-radius:8px;padding:12px 14px}.wk-key small{display:block;color:var(--accent);font-weight:700}.wk-key b{font-size:1.12rem}
+.wk-learn ol,.wk-learn ul{margin:0;padding-left:1.4em;display:grid;gap:6px}.wk-q{margin:0;font-weight:700}.wk-ans{background:var(--ok-soft);border-radius:8px;padding:10px 14px}.wk-ans p{margin:4px 0}
+.wk-done{margin-top:16px}.wk-done.ok{border:2px solid var(--ok);background:var(--ok-soft)}.wk-done.ng{border:2px solid var(--ng)}
+.wk-hint{background:var(--accent-soft);border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:.92rem}
 .ttotal{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--sub);margin-top:8px}.ttotal .tbar{flex:1;height:6px;border-radius:999px;background:#e5e7eb;overflow:hidden}.ttotal .tbar i{display:block;height:100%;width:100%;background:#6b7a90}
 .tout{display:inline-block;margin-left:6px;font-size:.8rem;font-weight:700;color:#d2463c}
 </style>
@@ -239,6 +253,18 @@ select:disabled{opacity:.5}
       </button>
     </div>
   </div>
+  <div class="seg mode-seg" role="group" aria-label="練習のしかた">
+    <button type="button" class="md" data-m="work" aria-pressed="false">ワーク</button>
+    <button type="button" class="md" data-m="free" aria-pressed="false">自分で選ぶ</button>
+  </div>
+  <div id="work" hidden>
+    <div class="seg" role="group" aria-label="ワークの科目">
+      <button type="button" class="ws" data-s="hi" aria-pressed="false">非言語</button>
+      <button type="button" class="ws" data-s="gen" aria-pressed="false">言語</button>
+    </div>
+    <div id="work-body"></div>
+  </div>
+  <div id="free" hidden>
   <div class="panel subj" id="subj-panel">
     <h2>どちらを解く？</h2>
     <div class="seg" role="group" aria-label="科目">
@@ -322,6 +348,7 @@ select:disabled{opacity:.5}
       <button class="btn btn-lg" id="start-btn" type="button">開始する</button>
     </div>
   </div>
+  </div>
   <div class="panel" id="log-panel">
     <h2>この端末の解答記録</h2>
     <p class="range" id="log-info"></p>
@@ -339,6 +366,8 @@ select:disabled{opacity:.5}
   <p class="note only-hi">解き方の基本：内訳を探す → どのロジック（割合・単位あたりの大きさ・損益・集合・精算・順列組合せ／確率）を使うか決める → 図や表を描いて空白を埋める。推論は、条件を記号や表で整理し、ありうるパターンをすべて書き出す。</p>
 </section>
 
+<section id="learn" hidden></section>
+
 <section id="quiz" hidden>
   <div class="score" aria-live="polite">
     <span>正解 <b id="sc-ok">0</b> / 解答 <b id="sc-done">0</b>（全<span id="sc-all">0</span>問）</span>
@@ -353,6 +382,7 @@ select:disabled{opacity:.5}
   <div class="timer" id="timer" hidden><div class="tbar"><i id="tbar-i"></i></div><span class="tleft" id="tleft"></span></div>
   <div class="list" id="list" style="margin-top:10px"></div>
   <div class="pager"><button class="btn-ghost" id="prev" type="button">← 前の問題</button><span class="pos" id="pos"></span><button class="btn" id="next" type="button">次の問題 →</button></div>
+  <div class="panel wk-done" id="wk-done" hidden></div>
   <div class="quiz-foot"><button class="btn" id="finish2" type="button">結果を見る</button><button class="btn-ghost" id="back2" type="button">範囲を選び直す</button></div>
   <div class="panel summary" id="summary" hidden>
     <h2 id="sum-head">結果</h2>
@@ -2152,6 +2182,7 @@ function buildMock(m){
   return shuffle(out);
 }
 function startMock(m){
+  WR=null;
   setRun(m);
   AD.on=!!m.real;
   if(AD.on){
@@ -2171,6 +2202,7 @@ function startMock(m){
 }
 
 function startQuiz(){
+  WR=null;
   setRun(null); AD.on=false;
   session=selected().slice();
   const mode=document.querySelector('input[name="order"]:checked').value;
@@ -2186,9 +2218,10 @@ function startQuiz(){
   window.scrollTo(0,0);
 }
 function backToStart(){
+  leaveWork();
   stopTimer(); RUN.examOn=false; AD.on=false; document.getElementById("timer").hidden=true;
   document.getElementById("quiz").hidden=true;
-  document.getElementById("start").hidden=false; plStat();
+  document.getElementById("start").hidden=false; plStat(); drawWork();
   window.scrollTo(0,0);
 }
 
@@ -2204,12 +2237,12 @@ function updateScore(){
   session.forEach(d=>{
     if(logged.has(d.id)) return;
     const ks=d.subs.map((_,si)=>state[d.id+"-"+si]);
-    if(ks.every(v=>v&&v.done)){ logged.add(d.id); logResult(d.id, ks.every(v=>v.ok)); }
+    if(ks.every(v=>v&&v.done)){ logged.add(d.id); logResult(d.id, ks.every(v=>v.ok)); if(WR&&!WR.fin) WR.first[d.id]={ok:ks.filter(v=>v.ok).length,n:ks.length}; }
   });
   markJump();
   cards.forEach(c=>c._refreshTabs&&c._refreshTabs());
   if(RUN.examOn) return;
-  if(finished && !finalShown){ finalShown=true; showSummary(true); }
+  if(finished && !finalShown){ finalShown=true; showSummary(!WR); workDone(); }
   else if(!document.getElementById("summary").hidden){ showSummary(false); }
 }
 let summaryShown=false, finalShown=false;
@@ -2222,7 +2255,7 @@ function showSummary(scroll){
   const okN=keys.length-wrong.length;
   const finished=keys.length>=total;
   const lines=[];
-  lines.push("SPI"+(SUBJ==="gen"?"言語":"非言語")+"（"+formName()+"） 問題集 結果（"+fmtDate()+(finished?" 終了":" 中断")+"）");
+  lines.push("SPI"+(SUBJ==="gen"?"言語":"非言語")+(WR?"ワーク":"（"+formName()+"） 問題集")+" 結果（"+fmtDate()+(finished?" 終了":" 中断")+"）");
   lines.push("プレイヤー："+USER_NAME[USER]+(isGuest()?"（記録しない・この結果は記録に入れないでください）":""));
   lines.push(document.getElementById("range").textContent);
   (RUN.note||[]).forEach(t=>lines.push(t));
@@ -2590,7 +2623,9 @@ function renderQuiz(){
   RUN.examOn=RUN.exam; stopTimer();
   { const c=document.getElementById("userchip"); if(c) c.textContent=(isGuest()?"ゲスト（記録しない）":"よしなが"); }
   summaryShown=false; finalShown=false; logged=new Set();
-  document.getElementById("summary").hidden=true;
+  document.getElementById("summary").hidden=true; document.getElementById("wk-done").hidden=true;
+  if(WR){ WR.first={}; WR.fin=false; }
+  ["back","back2"].forEach(x=>document.getElementById(x).textContent=WR?"ワークに戻る":"範囲を選び直す");
   const list=document.getElementById("list");
   list.innerHTML="";
   for(const k in state) delete state[k];
@@ -2648,6 +2683,7 @@ function renderQuiz(){
       showTab(0);
     } else subs.forEach(a=>card.append(a.wrap));
     card._subs=subs;
+    if(WR&&WR.k==="hint"&&HINTS[d.id]) subs.forEach((a,si)=>{ const h=HINTS[d.id][si], q=a.wrap.querySelector(".ask"); if(h&&q) q.after(el("p",{class:"wk-hint",text:"ヒント："+h})); });
     if(RUN.exam){
       const bar=el("div",{class:"card-check"});
       const nb=el("button",{class:"btn exam-next",type:"button",text:(n===session.length-1&&!AD.on)?"回答して終了":"回答して次へ →"});
@@ -2746,7 +2782,7 @@ function openLogBox(mode){
   const box=document.getElementById("log-box"), ta=document.getElementById("log-text");
   box.hidden=false; document.getElementById("log-msg").textContent="";
   if(mode==="export"){
-    ta.value=JSON.stringify({v:1, log:LOG, marks:MARK_LOCAL}); ta.readOnly=true;
+    ta.value=JSON.stringify({v:1, log:LOG, marks:MARK_LOCAL, work:loadWork()}); ta.readOnly=true;
     document.getElementById("log-label").textContent="この文字列をコピーして保存してください。";
     document.getElementById("log-do").textContent="コピーする"; box.dataset.mode="export";
   } else {
@@ -2767,6 +2803,7 @@ document.getElementById("log-do").addEventListener("click",async()=>{
   try{
     const data=JSON.parse(ta.value.trim()); const src=data.log||data; let add=0;
     if(data.marks && typeof data.marks==="object"){ Object.entries(data.marks).forEach(([id,v])=>{ if(!(id in MARK_LOCAL)){ MARK_LOCAL[id]=!!v; add++; } }); try{ localStorage.setItem(MARK_KEY, JSON.stringify(MARK_LOCAL)); }catch(e){} }
+    if(data.work && data.work.done && !isGuest()){ ["done","gate","rev"].forEach(k=>Object.entries(data.work[k]||{}).forEach(([id,v])=>{ if(!(id in WK[k])) WK[k][id]=v; else if(k==="done") WK.done[id]=Object.assign({},v,WK.done[id]); else if(k==="gate"&&v.pass&&!WK.gate[id].pass) WK.gate[id]=v; })); saveWork(); drawWork(); }
     Object.entries(src).forEach(([id,arr])=>{
       if(!Array.isArray(arr)) return;
       const have=new Set((LOG[id]||[]).map(r=>r.t+"|"+r.ok));
@@ -2788,8 +2825,243 @@ function applyUser(u){
   document.querySelectorAll(".pl").forEach(b=>{ const on=b.dataset.user===u; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false"); });
   ["only-miss","only-mark","skip-ok"].forEach(id=>{ const c=document.getElementById(id); if(!c) return; if(isGuest()) c.checked=false; c.disabled=isGuest(); });
   plStat(); refreshCount();
+  WK=isGuest()?newWork():loadWork(); drawWork();
 }
 document.querySelectorAll(".pl").forEach(b=>b.addEventListener("click",()=>applyUser(b.dataset.user)));
+/* ---------- 12/30 追加：ワーク（ゴールから逆算して、単元を1つずつ「できる」にする） ----------
+   1単元＝①力試し→②解き方→③ヒントつき→④自力→⑤関門（時間つき）。
+   記録は spi-work-v1（この端末）。既存の「自分で選ぶ」画面とは別で、問題の解答記録（LOG）は共通。 */
+const seq=(p,a,b)=>Array.from({length:b-a+1},(_,i)=>p+(a+i));
+const chunk=(a,n)=>{ const o=[]; for(let i=0;i<a.length;i+=n) o.push(a.slice(i,i+n)); return o; };
+function vocabUnit(p,n,every,size){
+  const all=seq(p,1,n), gate=all.filter((_,i)=>i%every===every-1), rest=all.filter(x=>!gate.includes(x));
+  const test=[0.2,0.5,0.8].map(r=>rest[Math.floor(rest.length*r)]);
+  return {test, self:chunk(rest.filter(x=>!test.includes(x)),size), gate:[gate]};
+}
+const WORKS={hi:[
+ {id:"speed",name:"速さ",gain:2,goal:"往復の平均の速さを、2問組で約3分以内に解ける",
+  key:"平均の速さ＝全部の距離÷全部の時間",
+  steps:["何を聞かれているかを確認する（時間・距離・速さ）。","単位をそろえる。40分は 40÷60 時間、2.4kmは2,400m。","距離・速さ・時間のうち、わかっている2つから残りを出す。時間＝距離÷速さ。","平均の速さは、必ず「全部の距離」と「全部の時間」を出してから割る。"],
+  ex:{q:"12km先まで、行きは時速12km、帰りは時速6kmで往復した。平均の速さは？",a:["行きの時間：12÷12＝1時間。","帰りの時間：12÷6＝2時間。","全部の距離：12×2＝24km。全部の時間：1＋2＝3時間。","24÷3＝8 → 時速8km。"]},
+  trap:["(12＋6)÷2＝9 としない。遅い帰りのほうが、かかる時間が長いから。","出会うときは速さを足す。追いつくときは速さを引く。"],
+  test:["pr13"],hint:["wb16","wb18"],self:[["wb17","wb19","wb20"]],gate:[["pr14"],["pr15"]]},
+ {id:"seisu",name:"整数の推測",web:1,goal:"文章を式や書き出しにして、整数を1つに決められる",
+  key:"1つの数を□とおいて、ほかの数も□で表す",
+  steps:["いちばん小さい数や、ほかの数の「もと」になっている数を□とおく。","残りの数も□を使って書く。「□の2倍より6小さい」は □×2－6。","全部を足して、合計と同じになる式を作る。","割った余りの問題や、個数の組み合わせの問題は、当てはまる数を順に書き出す。"],
+  ex:{q:"PはQの3倍、RはQより2大きい。3つの和は22。Pは？",a:["Qを□とおく。Pは □×3、Rは □＋2。","足すと □×3＋□＋□＋2＝□×5＋2。","□×5＋2＝22 なので、□×5＝20、□＝4。","P＝4×3＝12。"]},
+  trap:["□を出して終わりにしない。聞かれているのがPかQかを、最後に見直す。"],
+  test:["wb4"],hint:["wb1","wb2"],self:[["wb3"]],gate:[["wb5","wb6"]]},
+ {id:"joho",name:"どの情報でわかるか",web:1,goal:"アとイを1つずつ試して、必要な情報を選べる",
+  key:"まずアだけ、次にイだけ、最後に両方で試す",
+  steps:["アだけを使って、答えが1つに決まるか確かめる。このときイは忘れる。","イだけを使って、同じように確かめる。このときアは忘れる。","どちらも1つに決まらなかったときだけ、両方を使って確かめる。","答えの候補が2つ以上残ったら「わからない」。"],
+  ex:{q:"Nは1けたの正の整数。Nはいくつか。　ア　Nは5の倍数　イ　Nは偶数",a:["アだけ：1けたの5の倍数は5だけ。1つに決まる → わかる。","イだけ：2、4、6、8の4つが残る → わからない。","答えは「アだけでわかるが、イだけではわからない」。"]},
+  trap:["アを試したときの結果を、イを試すときに使わない。","問題文の条件（1けた、合計20個など）も、いつも使う。"],
+  test:["wb8"],hint:["wb7"],self:[["wb11"]],gate:[["wb9","wb10"]]},
+ {id:"son",name:"損益・割引の2問目",gain:2,goal:"一部だけ値引きの利益と、平均額から人数を出す問題が解ける",
+  key:"ふつうの値段の分と、値引きした分を分ける",
+  steps:["仕入れ値・定価・売値を、1個分ずつ書く。定価＝仕入れ値×（1＋利益の割合）、売値＝定価×（1－割引の割合）。","1個の利益＝売値－仕入れ値 を、定価の分と値引きの分で別々に出す。","それぞれに個数をかけて、最後に足す。","「平均が□円以下になる人数」は、はじめの人たちの高い分を、割引された人の安い分で打ち消すと考える。"],
+  ex:{q:"仕入れ値500円の品を10個仕入れ、4割の利益をつけて定価にした。6個は定価、4個は定価の2割引きで売った。利益は？",a:["定価：500×1.4＝700円。1個の利益は 700－500＝200円。","2割引きの売値：700×0.8＝560円。1個の利益は 560－500＝60円。","定価の6個：200×6＝1,200円。値引きの4個：60×4＝240円。","合計：1,200＋240＝1,440円。"]},
+  trap:["割引は「定価」にかかる。4割－2割＝2割の利益、とはならない。","売値が仕入れ値より安いときは、利益がマイナスになる。"],
+  test:["pr1"],hint:["wb30","pr10"],self:[["wb35","wb29"],["pr2"]],gate:[["pr3","pr11"],["pr12","wb31"]]},
+ {id:"shu",name:"集合・精算の2問目",gain:2,goal:"2問目用の表を、自分で書き直して解ける",
+  key:"(2)は、使う項目だけで表を新しく書く",
+  steps:["集合：聞かれている2つの項目だけで「はい・いいえ」の表を書く。3つ目の項目は使わない。","集合：わかる数を入れ、合計から引いて空欄を埋める。","精算：全部の費用を足して、1人ずつの負担額を出す。","精算：払った額と負担額をくらべる。多く払った人は受け取り、足りない人は支払う。"],
+  ex:{q:"Pが9,000円、Qが3,000円を払った。Pが全体の3/4、Qが残りを負担する。Pは受け取る？ 支払う？",a:["全体：9,000＋3,000＝12,000円。","Pの負担：12,000×3/4＝9,000円。","Pが払った額：9,000円。差は 9,000－9,000＝0円。","受け取りも支払いもない。負担の割合が変わったら、負担額を必ず計算し直す。"]},
+  trap:["(1)の答えや負担額を、(2)でそのまま使わない。","途中で追加の支払いがあったら、全体の合計も変わる。"],
+  test:["pr7"],hint:["wb33","pr4"],self:[["wb34","pr8"],["pr6"]],gate:[["pr9","pr5"]]},
+ {id:"kaku",name:"確率・人口密度",gain:2,goal:"「少なくとも」は逆から、人口密度は面積をかけて解ける",
+  key:"「少なくとも1つ」は、1－（1つもない確率）",
+  steps:["確率：当てはまる数÷全部の数。続けて引くときは、1回ずつの確率をかける。","確率：戻さないときは、2回目の全部の数が1つ減る。","「少なくとも」があったら、逆（1つもない）を出して1から引く。","人口密度：人口＝人口密度×面積。面積がわからないときは、いちばん小さい面積を1とおく。"],
+  ex:{q:"赤2個、白3個の袋から、戻さずに2個取り出す。少なくとも1個が赤の確率は？",a:["逆は「2個とも白」。","1個目が白：3/5。2個目も白：残り4個のうち白2個なので 2/4。","2個とも白：3/5×2/4＝6/20＝3/10。","1－3/10＝7/10。"]},
+  trap:["選択肢が「1－6/20」のように、計算の途中の形で出ることもある。","人口密度どうしを足したり、そのままくらべて人口の多い少ないを決めたりしない。"],
+  test:["pr19"],hint:["wb12","density1"],self:[["wb15","wb13","density2"]],gate:[["pr20","pr21"]]},
+ {id:"shigoto",name:"仕事算・割合",web:1,goal:"全体を決めてから、1日分や割合を計算できる",
+  key:"仕事の全体は、日数の最小公倍数とおく",
+  steps:["仕事算：全体の量を、日数の最小公倍数とおく。10日と15日なら30。","1日分を出す。30÷10＝3、30÷15＝2。一緒なら 3＋2＝5。","残りの量÷1日分＝かかる日数。","割合：「何の」何％かを確かめる。食塩水は、食塩の重さを先に出す。"],
+  ex:{q:"Pだけで6日、Qだけで12日かかる仕事を、2人で一緒にすると何日？",a:["全体を12とおく（6と12の最小公倍数）。","Pの1日分：12÷6＝2。Qの1日分：12÷12＝1。","2人の1日分：2＋1＝3。","12÷3＝4日。"]},
+  trap:["日数どうしを足したり、平均したりしない。","水を加えても、食塩の重さは変わらない。"],
+  test:["wb37"],hint:["wb26","wb25"],self:[["wb27"]],gate:[["wb38","wb28"]]},
+ {id:"hyo",name:"比をかける表",gain:2,goal:"割合に比や人数をかけて、くらべたり合わせたりできる",
+  key:"「割合×比」を、先に全部書き出す",
+  steps:["割合が「何の合計」に対するものかを確かめる。","項目ごとに、割合×比（重さ・値段・人数）を計算して横に書く。","くらべるときは、かけた後の数でくらべる。","何％かを聞かれたら、かけた後の数の合計で割る。"],
+  ex:{q:"個数はA40％、B60％。1個の重さの比は A：B＝2：1。Aの重さは全体の何％？",a:["A：40×2＝80。B：60×1＝60。","合計：80＋60＝140。","80÷140＝0.5714… → 約57.1％。"]},
+  trap:["割合だけを見て、いちばん多いものを選ばない。","人数のちがうグループの割合を、足して2で割らない。"],
+  test:["pr28"],hint:["wb39","pr31"],self:[["pr16","pr18"],["pr17"]],gate:[["pr29"],["pr30"]]},
+ {id:"chobun",name:"長文の読み取り計算",gain:2,goal:"長い条件から、必要なものだけを順番に使える",
+  key:"先に問いを読み、当てはまる条件だけを拾う",
+  steps:["先に問いを読んで、条件（平日か休日か、会員か、いくらか）をつかむ。","文章に戻って、当てはまる条件だけを拾う。","文章に出てくる順番で計算する。割引のあとに送料、のように。","「以上」「未満」「割引後」の言葉を、最後にもう一度確かめる。"],
+  ex:{q:"5,000円以上は1割引き。送料500円は、割引後5,000円以上なら無料。5,400円の品を送ると？",a:["5,400円は5,000円以上なので1割引き。5,400×0.9＝4,860円。","割引後の4,860円は5,000円未満。送料500円がかかる。","4,860＋500＝5,360円。"]},
+  trap:["割引前の金額で、送料が無料かどうかを決めない。","使わない条件も混ざっている。全部を使おうとしなくてよい。"],
+  test:["pr22"],hint:["pr27","pr23"],self:[["pr24"]],gate:[["pr25"],["pr26"]]}
+],gen:[
+ {id:"nari",name:"熟語の成り立ち",web:1,goal:"5語を95秒以内に見分けられる",
+  key:"文に直して読む（必読→必ず読む、作文→文を作る）",
+  steps:["反対の意味の漢字が並んでいないか見る（濃淡）→ C。","「〜を…する」「〜に…する」と、後ろから前に読めるか試す（作文＝文を作る）→ B。","前の漢字が、後ろの漢字をくわしくしているか見る（必読＝必ず読む）→ A。","どれでもなければ D。似た意味を重ねたもの（温暖）、主語と述語（地震＝地が震える）など。"],
+  ex:{q:"「着席」「強風」「増減」「岩石」は、A〜Dのどれ？",a:["着席：席に着く → B（動詞の後に目的語）。","強風：強い風 → A（前が後ろを修飾）。","増減：増えると減る → C（反対の意味）。","岩石：岩と石で、似た意味を重ねている → D。"]},
+  trap:["後ろから読むのがB、前から読むのがA。","似た意味を重ねた熟語はDになる。"],
+  test:["na1"],self:chunk(seq("na",2,24).filter(x=>!["na8","na12","na16","na24"].includes(x)),3),gate:[["na8","na16"],["na12","na24"]]},
+ Object.assign({id:"nigo",name:"二語の関係",goal:"関係を一言の文にして、同じ関係を選べる",
+  key:"二語を短い文にする（クジラは哺乳類の一種）",
+  steps:["最初の二語を「AはBの一種」「AでBを作る」のような短い文にする。","選択肢を同じ文に当てはめる。","「一種」の関係は、どちらが大きいか（向き）まで合わせる。"],
+  ex:{q:"「大豆：豆腐」と同じ関係は？　ア　牛乳：チーズ　イ　米：麦　ウ　パン：小麦",a:["大豆は豆腐の原料（AからBを作る）。","ア：牛乳からチーズを作る → 同じ。","イ：米と麦は、どちらも穀物の仲間 → ちがう。","ウ：小麦からパンを作る。向きが逆 → ちがう。","答えはアだけ。"]},
+  trap:["よく出る関係：一種・仲間（同列）・原料・役割・一組・反対・同じ意味。","仲間（昆虫とクモ類）と、一種（クジラと哺乳類）を分ける。仲間なら、どちらも同じ大きなグループの中にいる。","知らない言葉は飛ばさず、作り方や使い道から考える。"]},vocabUnit("ni",48,5,9)),
+ Object.assign({id:"yoho",name:"語句の用法",goal:"言い換えて、同じ使い方を選べる",
+  key:"下線部を、別の言葉に言い換える",
+  steps:["元の文の下線部を、別の言葉に言い換える。","選択肢にも同じ言い換えを当てはめる。","自然に通るものを選ぶ。"],
+  ex:{q:"「母《の》作った料理」と同じ「の」は？　A　妹《の》部屋　B　父《の》書いた字　C　赤い《の》を買う",a:["「母《が》作った料理」と言い換えられる → 主語の「の」。","A：妹が部屋 → 通らない（持ち主の「の」）。","B：父が書いた字 → 通る。","C：赤いものを買う → 「もの」の「の」。","答えはB。"]},
+  trap:["「の」：が（主語）・もの・持ち主や説明。","「から」：出発点（駅から）・原因（油断から）・材料（米から）・理由（寒いから）。","「に」「で」「れる」も、場所・相手・手段・受け身などの役割で分ける。"]},vocabUnit("yo",39,6,10)),
+ Object.assign({id:"imi",name:"熟語の意味",goal:"知らない言葉を、1回10語ずつ減らす",
+  key:"漢字を1字ずつ、訓読みや別の熟語にして考える",
+  steps:["わからない言葉は、漢字1字ずつの意味を思い出す。静観なら「静か」と「観る」。","その漢字を使う別の熟語を思い出す。","意味がずれる選択肢を消していく。","解いたあと、ほかの4つの意味も読む。1問で5語覚えられる。"],
+  ex:{q:"「言葉や行動が、最後まで同じであること」は？　一貫・一律・一致",a:["一貫：貫くは「つらぬく」→ 最初から最後まで通す。","一律：律は「きまり」→ みな同じあつかいにする。","一致：致は「いたる」→ 2つ以上がぴったり合う。","答えは一貫。"]},
+  trap:["選んだ答えだけでなく、残りの言葉の意味も確かめる。","覚えにくい言葉には☑目印をつける。"]},vocabUnit("im",83,8,10))
+]};
+const HINTS={
+ wb16:["40分を時間に直す：40÷60＝2/3時間。距離＝速さ×時間。"],
+ wb18:["行きの時間と帰りの時間を別々に出し、12km÷（時間の合計）を計算する。"],
+ wb1:["いちばん小さい奇数を□とおくと、残りは□＋2、□＋4。"],
+ wb2:["Yを□とおくと、Xは □×2－6。足すと45。"],
+ wb7:["アだけでPとQの差が決まるか。イだけでは。2つをつなげるとどうなるか。"],
+ wb30:["定価＝800×1.3。その0.9倍が売値。最後に仕入れ値を引く。"],
+ pr10:["20人まではふつうの値段、残りの30人は25％引き。分けて計算する。","20人は1,000円より200円高い。21人目からは900円で、1,000円より100円安い。200×20を、100円ずつで打ち消す。"],
+ wb33:["どちらかが好きな人は 80－12。両方好きな人は、45＋38 で2回数えられている。"],
+ pr4:["全部の費用÷3が1人分。Yが払った額との差が、Yの支払う額。","6,600円を足して、全部の費用を出し直す。Xの負担はその半分。Xが払ったのは12,600円のまま。"],
+ wb12:["全部は 6×6 通り。和が8になる組を（2,6）から順に書き出す。"],
+ density1:["X市の面積を1とおくと、Y市は2、Z市は1。人口＝人口密度×面積。"],
+ wb26:["2/5まで読んだので、残りは全体の3/5。108ページがその3/5にあたる。"],
+ wb25:["参加者＝250×0.64。女性はその45％。"],
+ wb39:["支店ごとに、営業職の人数（社員数×割合）を先に出す。人数の合計どうしで割る。"],
+ pr31:["子ども30×1、大人50×3、シニア20×2。合計で割る。","子ども400円から、大人とシニアの1人の金額を比で出す。人数は500人×割合。"],
+ pr27:["100円に満たない分は切り捨てる。何個分の100円があるかを出してから3倍する。","ア：60ポイントを引いた後の金額で考える。イ：19個分の100円がある。"],
+ pr23:["最初の1時間と、残りの1時間40分に分ける。40分は30分と10分。","先に1時間を引く。休日の料金は30分ごとに300円。"]
+};
+const PASS=0.7;
+const WORK_KEY="spi-work-v1", MODE_KEY="spi-mode-v1", BASE_OK=14, GOAL_OK=19;
+const KIND={test:"力試し",learn:"解き方を覚える",hint:"ヒントを見ながら解く",self:"自力で解く",gate:"関門（時間つき）",rev:"復習"};
+const byId={}; ALL.forEach(d=>byId[d.id]=d);
+Object.values(WORKS).flat().forEach(u=>{
+  u.list=[{k:"test",ids:u.test},{k:"learn"}];
+  if(u.hint) u.list.push({k:"hint",ids:u.hint});
+  u.self.forEach((ids,i)=>u.list.push({k:"self",ids,no:u.self.length>1?(i+1)+"/"+u.self.length:""}));
+  u.list.push({k:"gate",gates:u.gate});
+});
+const newWork=()=>({done:{},gate:{},rev:{}});
+const loadWork=()=>{ try{ return Object.assign(newWork(),JSON.parse(localStorage.getItem(WORK_KEY)||"{}")); }catch(e){ return newWork(); } };
+let WK=newWork(), WR=null, WSUBJ="hi", MODE="work", WKEEP=null;
+try{ const m=JSON.parse(localStorage.getItem(MODE_KEY)||"{}"); if(m.m==="free") MODE="free"; if(m.s==="gen") WSUBJ="gen"; }catch(e){}
+const saveWork=()=>{ if(isGuest()) return; try{ localStorage.setItem(WORK_KEY,JSON.stringify(WK)); }catch(e){} };
+const saveMode=()=>{ try{ localStorage.setItem(MODE_KEY,JSON.stringify({m:MODE,s:WSUBJ})); }catch(e){} };
+const isDone=(u,i)=>!!(WK.done[u.id]||{})[i];
+const passed=u=>!!(WK.gate[u.id]||{}).pass;
+const nextStep=u=>{ const i=u.list.findIndex((_,k)=>!isDone(u,k)); return i<0?null:i; };
+const curUnit=()=>WORKS[WSUBJ].find(u=>!passed(u))||null;
+const gateIds=(u)=>{ const g=u.gate, f=g.find(ids=>ids.every(id=>!events(id).length)); return f||g[((WK.gate[u.id]||{}).n||0)%g.length]; };
+const stepIds=(u,i)=>{ const s=u.list[i]; return s.k==="gate"?gateIds(u):s.ids; };
+const dayStart=add=>{ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+add); return d.getTime(); };
+const dueIds=()=>Object.keys(WK.rev).filter(id=>byId[id]&&!!byId[id].lang===(WSUBJ==="gen")&&WK.rev[id].due<=Date.now()).sort((a,b)=>WK.rev[a].due-WK.rev[b].due);
+const amount=ids=>{ const n=ids.length, s=ids.reduce((a,id)=>a+byId[id].subs.length,0); return byId[ids[0]].stack?n+"画面（"+s+"語）":(s===n?n+"問":n+"題・"+s+"問"); };
+
+function drawWork(){
+  document.querySelectorAll(".md").forEach(b=>{ const on=b.dataset.m===MODE; b.classList.toggle("on",on); b.setAttribute("aria-pressed",String(on)); });
+  document.getElementById("work").hidden=MODE!=="work"; document.getElementById("free").hidden=MODE!=="free";
+  document.querySelectorAll(".ws").forEach(b=>{ const on=b.dataset.s===WSUBJ; b.classList.toggle("on",on); b.setAttribute("aria-pressed",String(on)); });
+  const box=document.getElementById("work-body"); box.innerHTML="";
+  const units=WORKS[WSUBJ], u=curUnit(), okU=units.filter(passed).length;
+  // ゴール
+  const goal=el("div",{class:"panel wk-goal"});
+  if(WSUBJ==="hi"){
+    const got=units.filter(x=>x.gain&&passed(x)).reduce((a,x)=>a+x.gain,0), now=Math.min(26,BASE_OK+got);
+    goal.append(el("p",{class:"wk-sm",text:"ゴール：初めて見る問題を、時間つきで7割（段階5の目安）"}),
+      el("p",{class:"wk-big",text:now>=GOAL_OK?"見込み "+now+"問（ゴール"+GOAL_OK+"問）":"見込み "+now+"問 → "+GOAL_OK+"問"}),
+      el("div",{class:"wk-bar"},el("i",{style:"width:"+Math.min(100,now/GOAL_OK*100)+"%"})),
+      el("p",{class:"wk-sm",text:now>=GOAL_OK?"目安に届く計算です。2問組模試や別の版の診断で、実際の力を確かめましょう。":"12/30の診断は26問中14問。「＋2問」の単元を"+Math.ceil((GOAL_OK-now)/2)+"つ突破すると届く計算です。"}));
+  } else goal.append(el("p",{class:"wk-sm",text:"ゴール：語彙・文法の取りこぼしを減らす（段階5へ）"}), el("p",{class:"wk-big",text:"関門 "+okU+" / "+units.length}),
+      el("div",{class:"wk-bar"},el("i",{style:"width:"+(okU/units.length*100)+"%"})), el("p",{class:"wk-sm",text:"12/30の診断は32問中24問。落とした8問のうち7問が語彙と文法でした。"}));
+  const f=units.map(x=>(WK.gate[x.id]||{}).first).filter(Boolean);
+  if(f.length) goal.append(el("p",{class:"wk-sm",text:"関門を最初に受けたときの正解：合計 "+f.reduce((a,x)=>a+x.ok,0)+"/"+f.reduce((a,x)=>a+x.n,0)+"問（いまの実力にいちばん近い数字）"}));
+  box.append(goal);
+  // 次にやること
+  const nx=el("div",{class:"panel wk-next"});
+  if(u){
+    const i=nextStep(u), s=u.list[i];
+    nx.append(el("p",{class:"wk-sm",text:"次にやること"}), el("p",{class:"wk-big",text:u.name}), el("p",{class:"wk-sub",text:stepNo(u,i)+" "+KIND[s.k]+(s.no?" "+s.no:"")+(s.k==="learn"?"（約2分）":"・"+amount(stepIds(u,i)))}));
+    const b=el("button",{class:"btn btn-lg wk-go",type:"button",id:"wk-start",text:"始める"}); b.addEventListener("click",()=>openStep(u,i)); nx.append(b);
+  } else nx.append(el("p",{class:"wk-big",text:"すべての関門を突破しました"}), el("p",{class:"wk-sub",text:"「自分で選ぶ」の模擬テストで仕上げましょう。"}));
+  const due=dueIds();
+  if(due.length){ const n=Math.min(3,due.length), r=el("button",{class:"btn-ghost wk-rev",type:"button",id:"wk-rev",text:"先に復習する（"+n+"題）"}); r.addEventListener("click",()=>runWork(null,-1,"rev",due.slice(0,3))); nx.append(r); }
+  box.append(nx);
+  // 単元の地図
+  const map=el("div",{class:"panel"}, el("h2",{text:"単元の地図"}), el("p",{class:"range",text:"上から順がおすすめですが、どの単元・ステップからでも始められます。"}));
+  units.forEach((x,ui)=>{
+    const nd=x.list.filter((_,k)=>isDone(x,k)).length, p=passed(x), curr=x===u;
+    const d=el("details",{class:"wk-unit"+(p?" ok":"")+(curr?" cur":"")}); if(curr) d.open=true;
+    d.append(el("summary",{}, el("span",{class:"wk-nm",text:(ui+1)+"　"+x.name}), x.gain?el("span",{class:"wk-tag",text:"＋"+x.gain+"問"}):x.web?el("span",{class:"wk-tag web",text:"WEB用"}):null, el("span",{class:"wk-st",text:p?"突破":nd?nd+"/"+x.list.length:"まだ"})));
+    d.append(el("p",{class:"wk-aim",text:"できるようになること："+x.goal}));
+    x.list.forEach((s,k)=>{
+      const g=WK.gate[x.id]||{}, dn=isDone(x,k), rec=(WK.done[x.id]||{})[k];
+      const st=s.k==="gate"?(g.pass?"合格":g.n?"もう一度":"") : dn?(rec.skip?"省略":rec.n?rec.ok+"/"+rec.n:"済"):"";
+      const b=el("button",{type:"button",class:"wk-step"+(dn?" done":"")+(curr&&k===nextStep(x)?" now":"")}, el("span",{text:stepNo(x,k)+" "+KIND[s.k]+(s.no?" "+s.no:"")}), el("span",{class:"wk-st",text:st||(s.k==="learn"?"約2分":amount(stepIds(x,k)))}));
+      b.addEventListener("click",()=>openStep(x,k)); d.append(b);
+    });
+    map.append(d);
+  });
+  box.append(map);
+}
+const stepNo=(u,i)=>{ const ks=[]; u.list.forEach(s=>{ if(!ks.includes(s.k)) ks.push(s.k); }); return "①②③④⑤"[ks.indexOf(u.list[i].k)]; };
+function openStep(u,i){ const s=u.list[i]; if(s.k==="learn") showLearn(u,i); else runWork(u,i,s.k,stepIds(u,i)); }
+function setPage(p){ ["start","learn","quiz"].forEach(x=>document.getElementById(x).hidden=x!==p); window.scrollTo(0,0); }
+function showLearn(u,i){
+  const c=document.getElementById("learn"); c.innerHTML="";
+  const pn=el("div",{class:"panel wk-learn"}, el("p",{class:"wk-sm",text:u.name+"　"+stepNo(u,i)+" 解き方を覚える"}), el("div",{class:"wk-key"},el("small",{text:"最初の一手"}),el("b",{text:u.key})),
+    el("h2",{text:"解く手順"}), el("ol",{},u.steps.map(t=>el("li",{text:t}))),
+    el("h2",{text:"例題"}), el("p",{class:"wk-q",text:u.ex.q}));
+  const ans=el("div",{class:"wk-ans"},u.ex.a.map(t=>el("p",{text:t}))); ans.hidden=true;
+  const sb=el("button",{class:"btn-ghost",type:"button",text:"少し考えてから、解き方を見る"}); sb.addEventListener("click",()=>{ ans.hidden=false; sb.hidden=true; });
+  pn.append(sb,ans,el("h2",{text:"まちがえやすいところ"}),el("ul",{},u.trap.map(t=>el("li",{text:t}))));
+  const nb=el("button",{class:"btn btn-lg",type:"button",id:"learn-next",text:"覚えた。問題を解く"});
+  nb.addEventListener("click",()=>{ markDone(u,i,{}); saveWork(); const k=nextStep(u); openStep(u,k===null||k<=i?i+1:k); });
+  const bb=el("button",{class:"btn-ghost",type:"button",text:"ワークに戻る"}); bb.addEventListener("click",()=>{ setPage("start"); drawWork(); });
+  pn.append(el("div",{class:"row"},nb,bb)); c.append(pn); setPage("learn");
+}
+function markDone(u,i,r){ (WK.done[u.id]=WK.done[u.id]||{})[i]=Object.assign({t:Date.now()},r); }
+function runWork(u,i,k,ids){
+  if(!WKEEP) WKEEP={s:SUBJ,f:FORM};
+  const list=ids.map(id=>byId[id]); SUBJ=list[0].lang?"gen":"hi"; FORM=list.every(d=>d.group===GNW||d.group===GWEB)?"web":"tc";
+  WR={u,i,k,ids,first:{},fin:false,fresh:k==="gate"&&ids.every(id=>!events(id).length)};
+  AD.on=false; setRun({limit:k==="gate"?"auto":"off",exam:k==="gate"}); session=list;
+  document.getElementById("range").textContent="ワーク："+(u?u.name+"／"+stepNo(u,i)+" "+KIND[k]+(u.list[i].no?" "+u.list[i].no:""):"復習")+(k==="gate"?(WR.fresh?"／初見":"／解いたことのある問題をふくむ"):"")+RUN.label;
+  setPage("quiz"); renderQuiz(); window.scrollTo(0,0);
+}
+function leaveWork(){ WR=null; if(WKEEP){ SUBJ=WKEEP.s; FORM=WKEEP.f; WKEEP=null; } }
+function workDone(){
+  if(!WR||WR.fin) return; WR.fin=true;
+  const {u,i,k,ids,first}=WR; let ok=0,n=0;
+  ids.forEach(id=>{ const r=first[id]||{ok:0,n:byId[id].subs.length}; ok+=r.ok; n+=r.n;
+    const v=WK.rev[id], good=r.ok===r.n;
+    if(!good) WK.rev[id]={due:dayStart(1),s:0};
+    else if(v&&v.due<=Date.now()){ if(v.s===0) WK.rev[id]={due:dayStart(7),s:1}; else delete WK.rev[id]; } });
+  let msg="", nxt=null;
+  const pass=ok/n>=PASS;
+  if(k==="test"){ markDone(u,i,{ok,n});
+    if(ok===n){ u.list.forEach((s,j)=>{ if((s.k==="learn"||s.k==="hint")&&!isDone(u,j)) markDone(u,j,{skip:1}); }); msg="全問正解です。解き方とヒントの段階は飛ばして、自力で解く段階に進めます。"; }
+    else msg="ここで解けなくても大丈夫です。次で解き方を覚えましょう。"; }
+  else if(k==="hint"||k==="self"){ markDone(u,i,{ok,n}); msg=ok===n?"全問正解です。":"まちがえた問題は、明日以降の復習に入ります。"; }
+  else if(k==="gate"){
+    const g=WK.gate[u.id]=WK.gate[u.id]||{n:0}; g.n++; if(!g.first) g.first={ok,n,t:Date.now(),fresh:WR.fresh};
+    if(pass){ g.pass=Date.now(); u.list.forEach((s,j)=>{ if(!isDone(u,j)) markDone(u,j,s.k==="gate"?{ok,n}:{skip:1}); }); msg="関門突破です！"+(u.gain?"見込みが"+u.gain+"問ふえました。":""); }
+    else if(!g.pass){ const h=u.list.findIndex(s=>s.k==="hint"), j=h<0?1:h; if(WK.done[u.id]) delete WK.done[u.id][j]; msg="合格は7割です。"+(h<0?"解き方":"ヒントつきの問題")+"に戻ってから、もう一度受けましょう。"; }
+    else msg="合格の記録はそのまま残ります。";
+  } else msg="正解した問題は約1週間後にもう一度出て、それも正解なら復習は終わりです。まちがえた問題は明日また出ます。";
+  saveWork();
+  const p=document.getElementById("wk-done"); p.innerHTML=""; p.hidden=false; p.className="panel wk-done"+(k==="gate"?(pass?" ok":" ng"):"");
+  p.append(el("p",{class:"wk-big",text:(k==="gate"?(pass?"合格　":"もう一歩　"):"")+ok+" / "+n+"問 正解"}), el("p",{class:"wk-sub",text:msg}));
+  const uu=u&&!passed(u)?u:curUnit(), row=el("div",{class:"row"});
+  if(uu){ const j=nextStep(uu); if(j!==null){ const b=el("button",{class:"btn btn-lg",type:"button",id:"wk-cont",text:"次へ："+(uu!==u?uu.name+" ":"")+stepNo(uu,j)+" "+KIND[uu.list[j].k]+(uu.list[j].no?" "+uu.list[j].no:"")}); b.addEventListener("click",()=>{ stopTimer(); openStep(uu,j); }); row.append(b); } }
+  const bk=el("button",{class:"btn-ghost",type:"button",id:"wk-back",text:"今日はここまで"}); bk.addEventListener("click",backToStart); row.append(bk); p.append(row);
+  if(k==="gate") setTimeout(()=>p.scrollIntoView({behavior:"smooth",block:"start"}),60);
+}
+document.querySelectorAll(".md").forEach(b=>b.addEventListener("click",()=>{ MODE=b.dataset.m; saveMode(); drawWork(); }));
+document.querySelectorAll(".ws").forEach(b=>b.addEventListener("click",()=>{ WSUBJ=b.dataset.s; saveMode(); drawWork(); }));
 applyUser(USER);
 logInfo();
 document.getElementById("back").addEventListener("click",()=>{ logInfo(); refreshCount(); });
